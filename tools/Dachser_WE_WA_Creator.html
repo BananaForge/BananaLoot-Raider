@@ -470,6 +470,8 @@
   .col-menu > summary::before { content:'▸'; color:var(--accent); transition:transform .15s; }
   .col-menu[open] > summary::before { transform:rotate(90deg); }
   .col-menu .cm-count { margin-left:auto; font-size:11px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .cm-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 14px; border-top:1px solid var(--border); }
+  .cm-status { font-size:11px; color:var(--text-dim); }
   .col-list { padding:4px 10px 10px; max-height:420px; overflow:auto; border-top:1px solid var(--border); }
   .col-item { border-bottom:1px solid var(--border); }
   .col-item:last-child { border-bottom:none; }
@@ -601,6 +603,7 @@
             <option value="3009516">Kanebo Cosmetic – 3009516</option>
             <option value="46113078">Kanebo E-Com – 46113078</option>
             <option value="46283151">Farrow and Ball – 46283151</option>
+            <option value="15530735">Kao – 15530735</option>
             <option value="CUSTOM">Freifeld (manuell eingeben)</option>
           </select>
         </div>
@@ -613,6 +616,11 @@
       <div id="colMenu" style="display:none; margin-top:24px">
         <details class="col-menu">
           <summary>Spaltenwerte der Datei anzeigen / ändern (optional)<span class="cm-count" id="cmCount"></span></summary>
+          <div class="cm-bar">
+            <button class="btn btn-small btn-add" type="button" onclick="saveMenuDefaults()">💾 Als Standard speichern</button>
+            <button class="btn btn-small btn-clear" type="button" onclick="resetMenuDefaults()">Auf Werkseinstellung</button>
+            <span class="cm-status" id="cmStatus"></span>
+          </div>
           <div class="col-list" id="colList"></div>
         </details>
         <div class="step-hint" style="margin:8px 2px 0;font-size:11px">Die Werte sind passend zur Auswahl vorbelegt (z. B. Auslagerungstyp: Farrow and Ball = 460, Kanebo = 431) und stehen so in der Datei. Änderungen gelten für alle Zeilen.</div>
@@ -822,8 +830,9 @@ function showStep2Panel(p) {
   refreshColMenu();
 }
 
-// Auslagerungstyp (Spalte O) bei Vernichtung: Farrow and Ball = 460, Kanebo (und alles andere) = 431
-function defaultVoucher(einl) { return einl === '46283151' ? '460' : '431'; }
+// Auslagerungstyp (Spalte O) bei Vernichtung
+// Farrow and Ball (46283151) und Kao (15530735) = 460, Kanebo (und alles andere) = 431
+function defaultVoucher(einl) { return (einl === '46283151' || einl === '15530735') ? '460' : '431'; }
 
 function next2() { goStep(3); }
 function back2() { goStep(1); }
@@ -845,12 +854,45 @@ function templateRow() {
   return r;
 }
 
+// Gespeicherte Standards (nur in diesem Browser), je Auswahl getrennt
+const SAVE_KEY = 'dachser_we_wa_defaults_v1';
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch (e) { return null; }
+}
+function storeSaved(obj) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+function setMenuStatus(msg) { document.getElementById('cmStatus').textContent = msg || ''; }
+function savedStatus() {
+  const all = loadSaved();
+  if (all === null) return 'Speichern im Browser nicht möglich.';
+  return state.menuKey in all ? 'Gespeicherter Standard aktiv' : '';
+}
+function saveMenuDefaults() {
+  const all = loadSaved();
+  if (all === null) { setMenuStatus('Speichern im Browser nicht möglich.'); return; }
+  if (Object.keys(state.overrides).length) all[state.menuKey] = state.overrides; else delete all[state.menuKey];
+  setMenuStatus(storeSaved(all) ? (state.menuKey in all ? '✓ Gespeichert – gilt beim nächsten Öffnen' : '✓ Keine Abweichungen – Standard bleibt Werkseinstellung') : 'Speichern im Browser nicht möglich.');
+}
+function resetMenuDefaults() {
+  const all = loadSaved();
+  if (all && state.menuKey in all) { delete all[state.menuKey]; storeSaved(all); }
+  state.overrides = {};
+  renderColMenu();
+  setMenuStatus('Werkseinstellung wiederhergestellt');
+}
+
 function refreshColMenu() {
   const box = document.getElementById('colMenu');
   const ready = state.fileType === 'VERNICHTUNG' ? !!state.einlagerer : !!state.direction;
   if (!state.fileType || !ready) { box.style.display = 'none'; return; }
   const key = [state.fileType, state.direction, state.einlagerer].join('|');
-  if (state.menuKey !== key) { state.overrides = {}; state.menuKey = key; }   // Auswahl geaendert -> Vorbelegung neu
+  if (state.menuKey !== key) {                                                // Auswahl geaendert -> Vorbelegung neu
+    state.menuKey = key;
+    const all = loadSaved();
+    state.overrides = (all && all[key]) ? { ...all[key] } : {};
+    setMenuStatus(savedStatus());
+  }
   box.style.display = 'block';
   renderColMenu();
 }
@@ -1179,7 +1221,7 @@ function buildWARow(a) {
     row[3]  = state.einlagerer;                          // D
     row[5]  = isFB ? 'DACHSER_BIEBESHEI' : '183';        // F
     row[14] = defaultVoucher(state.einlagerer);          // O Voucher type key (Auslagerungstyp)
-    row[20] = isFB ? 'Farrow and Ball Vernichtung' : 'SENSAI COSMETICS'; // U
+    row[20] = isFB ? 'Farrow and Ball Vernichtung' : (state.einlagerer === '15530735' ? '' : 'SENSAI COSMETICS'); // U
   } else {
     const ecom = state.direction === 'ECOM_TO_COSM';
     row[2]  = ecom ? '46113078' : '3009516';             // C
