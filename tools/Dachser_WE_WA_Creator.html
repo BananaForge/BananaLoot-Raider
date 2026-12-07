@@ -465,6 +465,25 @@
   table.grid .cell-input { font-size:12px; padding:6px 7px; width:100%; }
   table.grid tr.h2 .cell-input { background:var(--bg); border-color:var(--border); font-size:11px; }
   table.grid td.changed .cell-input { color:var(--accent); }
+  .col-menu { margin-top:6px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface2); }
+  .col-menu > summary { cursor:pointer; padding:13px 16px; font-size:13px; font-weight:500; color:var(--text-mid); list-style:none; display:flex; align-items:center; gap:8px; }
+  .col-menu > summary::before { content:'▸'; color:var(--accent); transition:transform .15s; }
+  .col-menu[open] > summary::before { transform:rotate(90deg); }
+  .col-menu .cm-count { margin-left:auto; font-size:11px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; }
+  .col-list { padding:4px 10px 10px; max-height:420px; overflow:auto; border-top:1px solid var(--border); }
+  .col-item { border-bottom:1px solid var(--border); }
+  .col-item:last-child { border-bottom:none; }
+  .col-item > summary { cursor:pointer; padding:9px 6px; display:flex; align-items:center; gap:10px; font-size:12px; list-style:none; }
+  .col-item > summary::before { content:'▸'; color:var(--text-dim); font-size:10px; }
+  .col-item[open] > summary::before { content:'▾'; }
+  .col-item .ci-letter { font-family:'IBM Plex Mono',monospace; color:var(--accent); width:26px; flex-shrink:0; }
+  .col-item .ci-name { flex:1; color:var(--text-mid); }
+  .col-item .ci-val { font-family:'IBM Plex Mono',monospace; color:var(--text-dim); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .col-item.changed .ci-val { color:var(--accent); }
+  .col-item.pinned .ci-name { color:var(--text); font-weight:600; }
+  .col-item .col-body { padding:4px 6px 12px 36px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .col-item .col-body .field-input { flex:1; min-width:200px; padding:9px 12px; font-size:13px; }
+  .col-item .ci-note { font-size:11px; color:var(--text-dim); }
   .error-msg {
     color: var(--danger);
     font-size: 12px;
@@ -590,25 +609,13 @@
           <input class="field-input" type="text" id="einlagererInput" placeholder="z.B. 12345678" oninput="onEinlagererInput()">
         </div>
       </div>
-      <!-- Panel C: Auslagerungstyp (nur Vernichtung) -->
-      <div id="step2-typ" style="display:none">
-        <div class="step-label">Schritt 2 / 5 · Auslagerungstyp</div>
-        <div class="step-title">Auslagerungstyp wählen</div>
-        <div class="step-hint">Der Auslagerungstyp steht in Spalte O (Voucher type key). Standard: Farrow and Ball = 460, Kanebo = 431.</div>
-        <div class="field-wrap">
-          <label class="field-label">Auslagerungstyp</label>
-          <select class="field-input" id="typSelect" onchange="onTypSelect()">
-            <option value="431">431 – Kanebo (Standard)</option>
-            <option value="460">460 – Farrow and Ball (Standard)</option>
-            <option value="320">320</option>
-            <option value="CUSTOM">Freifeld (manuell eingeben)</option>
-          </select>
-        </div>
-        <div class="field-wrap" id="typFreeWrap" style="display:none">
-          <label class="field-label">Auslagerungstyp (manuell)</label>
-          <input class="field-input" type="text" id="typInput" placeholder="z.B. 431" oninput="onTypInput()">
-        </div>
-        <div class="step-hint" id="typInfo" style="margin-bottom:0"></div>
+      <!-- Spaltenwerte (eingeklappt) -->
+      <div id="colMenu" style="display:none; margin-top:24px">
+        <details class="col-menu">
+          <summary>Spaltenwerte der Datei anzeigen / ändern (optional)<span class="cm-count" id="cmCount"></span></summary>
+          <div class="col-list" id="colList"></div>
+        </details>
+        <div class="step-hint" style="margin:8px 2px 0;font-size:11px">Die Werte sind passend zur Auswahl vorbelegt (z. B. Auslagerungstyp: Farrow and Ball = 460, Kanebo = 431) und stehen so in der Datei. Änderungen gelten für alle Zeilen.</div>
       </div>
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="back2()">← Zurück</button>
@@ -714,8 +721,8 @@
 <script>
 // ── State ──────────────────────────────────────────────────────────────────
 const state = {
-  voucher: '',
-  voucherForEinl: null,
+  overrides: {},
+  menuKey: '',
   grid: null,
   gridSig: '',
   fileType: null,
@@ -805,71 +812,103 @@ function onEinlagererInput() {
   document.getElementById('btn2').disabled = val.length === 0;
 }
 
-// ── Step 2: Panels / Auslagerungstyp ──────────────────────────────────────
+// ── Step 2: Panels / Spaltenmenue ─────────────────────────────────────────
 let step2Panel = 'dir';
 function showStep2Panel(p) {
   step2Panel = p;
   document.getElementById('step2-direction').style.display = p === 'dir' ? 'block' : 'none';
   document.getElementById('step2-vernichtung').style.display = p === 'einl' ? 'block' : 'none';
-  document.getElementById('step2-typ').style.display = p === 'typ' ? 'block' : 'none';
-  const ok = p === 'dir' ? !!state.direction : p === 'einl' ? !!state.einlagerer : !!state.voucher;
-  document.getElementById('btn2').disabled = !ok;
+  document.getElementById('btn2').disabled = !(p === 'dir' ? state.direction : state.einlagerer);
+  refreshColMenu();
 }
 
+// Auslagerungstyp (Spalte O) bei Vernichtung: Farrow and Ball = 460, Kanebo (und alles andere) = 431
 function defaultVoucher(einl) { return einl === '46283151' ? '460' : '431'; }
 
-function initTypPanel() {
-  // Standardwert nur setzen, wenn sich der Einlagerer geaendert hat
-  if (state.voucherForEinl !== state.einlagerer) {
-    state.voucher = defaultVoucher(state.einlagerer);
-    state.voucherForEinl = state.einlagerer;
-  }
-  const sel = document.getElementById('typSelect');
-  const known = ['431', '460', '320'];
-  if (known.includes(state.voucher)) {
-    sel.value = state.voucher;
-    document.getElementById('typFreeWrap').style.display = 'none';
-  } else {
-    sel.value = 'CUSTOM';
-    document.getElementById('typFreeWrap').style.display = 'block';
-    document.getElementById('typInput').value = state.voucher;
-  }
-  const names = { '46283151': 'Farrow and Ball', '3009516': 'Kanebo Cosmetic', '46113078': 'Kanebo E-Com' };
-  document.getElementById('typInfo').textContent = `Einlagerer: ${names[state.einlagerer] || state.einlagerer} – Standard-Auslagerungstyp: ${defaultVoucher(state.einlagerer)}`;
+function next2() { goStep(3); }
+function back2() { goStep(1); }
+function back3() { goStep(2); }
+
+// Spalten, deren Wert aus spaeteren Schritten kommt (nicht im Menue aenderbar)
+function stepFedCols() {
+  return state.fileType === 'WE'
+    ? { 3: 'Schritt 3', 12: 'Schritt 4', 17: 'Schritt 5', 21: 'Schritt 5', 25: 'Schritt 5', 28: 'Schritt 5' }
+    : { 4: 'Schritt 3', 18: 'Schritt 4', 38: 'Schritt 5', 39: 'Schritt 5', 40: 'Schritt 5', 43: 'Schritt 5' };
 }
 
-function onTypSelect() {
-  const v = document.getElementById('typSelect').value;
-  if (v === 'CUSTOM') {
-    document.getElementById('typFreeWrap').style.display = 'block';
-    state.voucher = document.getElementById('typInput').value.trim();
-  } else {
-    document.getElementById('typFreeWrap').style.display = 'none';
-    state.voucher = v;
-  }
-  document.getElementById('btn2').disabled = !state.voucher;
-}
-function onTypInput() {
-  state.voucher = document.getElementById('typInput').value.trim();
-  document.getElementById('btn2').disabled = !state.voucher;
+function templateRow() {
+  const keep = { ref: state.reference, date: state.date };
+  state.reference = ''; state.date = '';
+  const a = { pos: '', artNr: '', qty: '', batch: '' };
+  const r = state.fileType === 'WE' ? buildWERow(a) : buildWARow(a);
+  state.reference = keep.ref; state.date = keep.date;
+  return r;
 }
 
-function next2() {
-  if (state.fileType === 'VERNICHTUNG' && step2Panel === 'einl') {
-    initTypPanel();
-    showStep2Panel('typ');
-  } else {
-    goStep(3);
-  }
+function refreshColMenu() {
+  const box = document.getElementById('colMenu');
+  const ready = state.fileType === 'VERNICHTUNG' ? !!state.einlagerer : !!state.direction;
+  if (!state.fileType || !ready) { box.style.display = 'none'; return; }
+  const key = [state.fileType, state.direction, state.einlagerer].join('|');
+  if (state.menuKey !== key) { state.overrides = {}; state.menuKey = key; }   // Auswahl geaendert -> Vorbelegung neu
+  box.style.display = 'block';
+  renderColMenu();
 }
-function back2() {
-  if (step2Panel === 'typ') showStep2Panel('einl');
-  else goStep(1);
+
+function renderColMenu() {
+  const we = state.fileType === 'WE';
+  const headers = we ? WE_HEADERS : WA_HEADERS;
+  const tpl = templateRow();
+  const fed = stepFedCols();
+  let order = headers.map((_, i) => i);
+  if (!we) order = [14, ...order.filter(i => i !== 14)];   // Auslagerungstyp zuerst
+  document.getElementById('colList').innerHTML = order.map(i => {
+    const isFed = i in fed;
+    const val = i in state.overrides ? state.overrides[i] : tpl[i];
+    const pinned = !we && i === 14;
+    const label = escHtml(headers[i]) + (pinned ? ' – Auslagerungstyp' : '');
+    const shown = isFed ? '(wird in ' + fed[i] + ' gesetzt)' : (val === '' ? '—' : escHtml(val));
+    const body = isFed
+      ? `<span class="ci-note">Dieser Wert kommt aus ${fed[i]} und kann in der Endliste bearbeitet werden.</span>`
+      : `<input class="field-input" data-c="${i}" value="${escHtml(val)}" ${pinned ? 'list="dl-voucher"' : ''} placeholder="(leer)">
+         <button class="btn btn-small btn-clear" data-reset="${i}" type="button">Zurücksetzen</button>`;
+    return `<details class="col-item${pinned ? ' pinned' : ''}${i in state.overrides ? ' changed' : ''}" data-c="${i}">
+      <summary><span class="ci-letter">${colLetter(i)}</span><span class="ci-name">${label}</span><span class="ci-val">${shown}</span></summary>
+      <div class="col-body">${body}</div></details>`;
+  }).join('') + '<datalist id="dl-voucher"><option value="431"><option value="460"><option value="320"></datalist>';
+  updateMenuCount();
 }
-function back3() {
-  goStep(2);
-  if (state.fileType === 'VERNICHTUNG') { initTypPanel(); showStep2Panel('typ'); }
+function updateMenuCount() {
+  const n = Object.keys(state.overrides).length;
+  document.getElementById('cmCount').textContent = n ? n + ' geändert' : '';
 }
+
+(function initColMenu() {
+  const list = document.getElementById('colList');
+  list.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.matches('.col-body input')) return;
+    const i = +el.dataset.c, tpl = templateRow();
+    if (el.value === tpl[i]) delete state.overrides[i]; else state.overrides[i] = el.value;
+    const item = el.closest('.col-item');
+    item.classList.toggle('changed', i in state.overrides);
+    item.querySelector('.ci-val').textContent = el.value === '' ? '—' : el.value;
+    updateMenuCount();
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-reset]');
+    if (!b) return;
+    e.preventDefault();
+    delete state.overrides[+b.dataset.reset];
+    const open = new Set([...list.querySelectorAll('details[open]')].map(d => d.dataset.c));
+    renderColMenu();
+    list.querySelectorAll('details').forEach(d => { if (open.has(d.dataset.c)) d.open = true; });
+  });
+  // Auswahl im Schritt 2 aendert die Vorbelegung
+  document.getElementById('einlagererSelect').addEventListener('change', refreshColMenu);
+  document.getElementById('einlagererInput').addEventListener('input', refreshColMenu);
+  document.querySelectorAll('#step2-direction .choice-btn').forEach(b => b.addEventListener('click', refreshColMenu));
+})();
 
 // ── Step 3: Reference ─────────────────────────────────────────────────────
 function onRefInput() {
@@ -1139,7 +1178,7 @@ function buildWARow(a) {
     row[2]  = state.einlagerer;                          // C
     row[3]  = state.einlagerer;                          // D
     row[5]  = isFB ? 'DACHSER_BIEBESHEI' : '183';        // F
-    row[14] = state.voucher;                             // O Voucher type key (Auslagerungstyp)
+    row[14] = defaultVoucher(state.einlagerer);          // O Voucher type key (Auslagerungstyp)
     row[20] = isFB ? 'Farrow and Ball Vernichtung' : 'SENSAI COSMETICS'; // U
   } else {
     const ecom = state.direction === 'ECOM_TO_COSM';
@@ -1178,12 +1217,16 @@ function buildWERow(a) {
 }
 
 function inputSignature() {
-  return JSON.stringify([state.fileType, state.direction, state.einlagerer, state.voucher, state.reference, state.date, state.articles]);
+  return JSON.stringify([state.fileType, state.direction, state.einlagerer, state.overrides, state.reference, state.date, state.articles]);
 }
 
 function makeGrid() {
   const we = state.fileType === 'WE';
-  const rows = state.articles.map(a => we ? buildWERow(a) : buildWARow(a));
+  const rows = state.articles.map(a => {
+    const r = we ? buildWERow(a) : buildWARow(a);
+    Object.keys(state.overrides).forEach(i => { r[i] = state.overrides[i]; });
+    return r;
+  });
   return {
     we,
     headers: we ? WE_HEADERS : WA_HEADERS,
@@ -1225,7 +1268,7 @@ function renderSummaryCards() {
     </div>
     <div class="summary-item">
       <div class="summary-key">${isV ? 'Einlagerer / Auslagerungstyp' : 'Richtung'}</div>
-      <div class="summary-val">${isV ? escHtml(state.einlagerer) + ' / ' + escHtml(state.voucher) : (dirLabels[state.direction] || '—')}</div>
+      <div class="summary-val">${isV ? escHtml(state.einlagerer) + ' / ' + escHtml((g.rows[0] || [])[14] ?? '') : (dirLabels[state.direction] || '—')}</div>
     </div>
     <div class="summary-item">
       <div class="summary-key">Referenznummer</div>
@@ -1331,8 +1374,8 @@ function resetAll() {
   state.fileType = null;
   state.direction = null;
   state.einlagerer = '';
-  state.voucher = '';
-  state.voucherForEinl = null;
+  state.overrides = {};
+  state.menuKey = '';
   state.grid = null;
   state.gridSig = '';
   document.getElementById('einlagererSelect').value = '';
