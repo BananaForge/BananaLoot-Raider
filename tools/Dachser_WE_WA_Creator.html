@@ -449,22 +449,6 @@
   }
   .reset-link:hover { color: var(--text); }
 
-  .wizard { transition: max-width 0.2s; }
-  .wizard.wide { max-width: 1400px; }
-  .grid-tools { display:flex; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap; font-size:12px; color:var(--text-dim); }
-  .grid-tools label { display:flex; align-items:center; gap:6px; cursor:pointer; }
-  .grid-wrap { border:1px solid var(--border); border-radius:var(--radius); overflow:auto; max-height:62vh; margin-bottom:8px; }
-  table.grid { border-collapse:separate; border-spacing:0; width:max-content; }
-  table.grid th { position:sticky; background:var(--surface2); z-index:2; border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:4px 8px; text-align:left; vertical-align:top; font-size:10px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-dim); width:150px; min-width:150px; max-width:150px; }
-  table.grid tr.h1 th { top:0; height:58px; overflow:hidden; }
-  table.grid tr.h2 th { top:58px; height:38px; padding:3px 4px; z-index:2; }
-  table.grid th .col-letter { display:block; font-family:'IBM Plex Mono',monospace; color:var(--accent); font-size:10px; }
-  table.grid th.rownum, table.grid td.rownum { position:sticky; left:0; z-index:3; width:44px; min-width:44px; max-width:44px; text-align:center; background:var(--surface2); }
-  table.grid td { border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:2px 3px; }
-  table.grid td.rownum { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim); z-index:1; }
-  table.grid .cell-input { font-size:12px; padding:6px 7px; width:100%; }
-  table.grid tr.h2 .cell-input { background:var(--bg); border-color:var(--border); font-size:11px; }
-  table.grid td.changed .cell-input { color:var(--accent); }
   .col-menu { margin-top:6px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface2); }
   .col-menu > summary { cursor:pointer; padding:13px 16px; font-size:13px; font-weight:500; color:var(--text-mid); list-style:none; display:flex; align-items:center; gap:8px; }
   .col-menu > summary::before { content:'▸'; color:var(--accent); transition:transform .15s; }
@@ -704,15 +688,19 @@
     <div class="card" id="step6" style="display:none">
       <div class="step-label">Fertig – Überprüfen & Herunterladen</div>
       <div class="step-title">Zusammenfassung</div>
-      <div class="step-hint">Bitte überprüfe alle Angaben. Alle Felder der Datei sind vorbelegt und können hier direkt bearbeitet werden. Die Zeile unter den Spaltenköpfen setzt einen Wert für alle Zeilen auf einmal. Mit „CSV herunterladen" erhältst du die fertige Datei.</div>
+      <div class="step-hint">Bitte überprüfe alle Angaben. Mit einem Klick auf „CSV herunterladen" erhältst du die fertige Datei.</div>
 
       <div class="summary-grid" id="summaryGrid"></div>
 
-      <div class="grid-tools">
-        <label><input type="checkbox" id="hideEmpty" onchange="renderGrid()"> Nur befüllte Spalten anzeigen</label>
-        <button class="btn btn-small btn-clear" onclick="regenerateGrid()">Änderungen verwerfen</button>
+      <div class="summary-articles">
+        <div class="summary-articles-head">
+          <span>Pos.</span>
+          <span>Artikelnummer</span>
+          <span>Menge</span>
+          <span>Batch</span>
+        </div>
+        <div id="summaryRows"></div>
       </div>
-      <div class="grid-wrap"><table class="grid" id="dataGrid"></table></div>
 
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="goStep(5)">← Zurück</button>
@@ -732,7 +720,6 @@ const state = {
   overrides: {},
   menuKey: '',
   grid: null,
-  gridSig: '',
   fileType: null,
   direction: null,
   einlagerer: '',
@@ -768,7 +755,6 @@ function goStep(n) {
     }
   }
   currentStep = n;
-  document.getElementById('wizard').classList.toggle('wide', n === 6);
   updateProgress();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1258,10 +1244,6 @@ function buildWERow(a) {
   return row;
 }
 
-function inputSignature() {
-  return JSON.stringify([state.fileType, state.direction, state.einlagerer, state.overrides, state.reference, state.date, state.articles]);
-}
-
 function makeGrid() {
   const we = state.fileType === 'WE';
   const rows = state.articles.map(a => {
@@ -1278,22 +1260,18 @@ function makeGrid() {
   };
 }
 
-function regenerateGrid() {
-  state.grid = makeGrid();
-  state.gridSig = inputSignature();
-  renderGrid();
-  renderSummaryCards();
-}
-
 function buildSummary() {
   state.articles = getArticles();
-  // Bearbeitete Daten nur dann neu erzeugen, wenn sich die Eingaben geaendert haben
-  if (!state.grid || state.gridSig !== inputSignature()) {
-    state.grid = makeGrid();
-    state.gridSig = inputSignature();
-  }
-  renderGrid();
+  state.grid = makeGrid();
   renderSummaryCards();
+  document.getElementById('summaryRows').innerHTML = state.articles.map(a => `
+    <div class="summary-article-row">
+      <span class="pos-num">${a.pos}</span>
+      <span>${escHtml(a.artNr)}</span>
+      <span>${escHtml(a.qty)}</span>
+      <span>${escHtml(a.batch) || '—'}</span>
+    </div>
+  `).join('');
 }
 
 function renderSummaryCards() {
@@ -1325,51 +1303,10 @@ function renderSummaryCards() {
       <div class="summary-val">${g.rows.length}</div>
     </div>
     <div class="summary-item">
-      <div class="summary-key">Gesamt-Menge (aus Tabelle)</div>
+      <div class="summary-key">Gesamt-Menge</div>
       <div class="summary-val">${g.rows.reduce((s, r) => s + (parseInt(r[g.qtyIdx]) || 0), 0)}</div>
     </div>`;
 }
-
-function renderGrid() {
-  const g = state.grid;
-  const hideEmpty = document.getElementById('hideEmpty').checked;
-  const cols = [];
-  g.headers.forEach((h, i) => {
-    if (!hideEmpty || g.rows.some(r => String(r[i]).trim() !== '')) cols.push(i);
-  });
-  let html = '<thead><tr class="h1"><th class="rownum">#</th>' +
-    cols.map(i => `<th title="${escHtml(g.headers[i])}"><span class="col-letter">${colLetter(i)}</span>${escHtml(g.headers[i])}</th>`).join('') +
-    '</tr><tr class="h2"><th class="rownum" title="Wert für alle Zeilen setzen">alle</th>' +
-    cols.map(i => `<th><input class="cell-input bulk" data-c="${i}" placeholder="für alle Zeilen" title="Wert eintragen und Enter drücken: gilt für alle Zeilen"></th>`).join('') +
-    '</tr></thead><tbody>';
-  g.rows.forEach((r, ri) => {
-    html += `<tr><td class="rownum">${ri + 1}</td>` + cols.map(i =>
-      `<td class="${r[i] !== g.orig[ri][i] ? 'changed' : ''}"><input class="cell-input" data-r="${ri}" data-c="${i}" value="${escHtml(r[i])}"></td>`).join('') + '</tr>';
-  });
-  html += '</tbody>';
-  document.getElementById('dataGrid').innerHTML = html;
-}
-
-(function initGridEvents() {
-  const t = document.getElementById('dataGrid');
-  t.addEventListener('input', e => {
-    const el = e.target;
-    if (!el.classList.contains('cell-input') || el.classList.contains('bulk')) return;
-    const r = +el.dataset.r, c = +el.dataset.c;
-    state.grid.rows[r][c] = el.value;
-    el.parentElement.classList.toggle('changed', el.value !== state.grid.orig[r][c]);
-    renderSummaryCards();
-  });
-  t.addEventListener('change', e => {
-    const el = e.target;
-    if (!el.classList.contains('bulk') || el.value === '') return;
-    const c = +el.dataset.c;
-    state.grid.rows.forEach(r => { r[c] = el.value; });
-    el.value = '';
-    renderGrid();
-    renderSummaryCards();
-  });
-})();
 
 // ── CSV Generation ─────────────────────────────────────────────────────────
 function csvCell(v) { return String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/;/g, ','); }
@@ -1419,10 +1356,8 @@ function resetAll() {
   state.overrides = {};
   state.menuKey = '';
   state.grid = null;
-  state.gridSig = '';
   document.getElementById('einlagererSelect').value = '';
   document.getElementById('einlagererFreeWrap').style.display = 'none';
-  document.getElementById('hideEmpty').checked = false;
   state.reference = '';
   state.date = '';
   state.articles = [];
