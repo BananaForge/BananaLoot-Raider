@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dachser WE/WA Creator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #191c26;
+    --surface2: #222636;
+    --border: #2e3348;
+    --accent: #e8c547;
+    --accent2: #4a9eff;
+    --text: #e8eaf0;
+    --text-dim: #6b7394;
+    --text-mid: #9ba3c4;
+    --success: #4ecb71;
+    --danger: #ff5f5f;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 36px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .logo-sep { color: var(--border); margin: 0 4px; }
+  .logo-sub { color: var(--text-dim); font-size: 11px; letter-spacing: 1px; }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 24px 60px;
+  }
+
+  .wizard {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 40px;
+  }
+  .step-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+  }
+  .step-dot:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-dot.done:not(:last-child)::after { background: var(--accent); }
+  .dot-circle {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-dim);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .step-dot.active .dot-circle { border-color: var(--accent); color: var(--accent); background: #221f08; }
+  .step-dot.done .dot-circle { border-color: var(--accent); background: var(--accent); color: #000; }
+  .dot-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: center;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .step-dot.active .dot-label { color: var(--accent); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 40px;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .step-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .step-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .step-hint {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+
+  /* ── Choice buttons ── */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .choice-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .choice-btn:hover { border-color: var(--accent); background: #1e1e10; }
+  .choice-btn.selected { border-color: var(--accent); background: #1e1e10; color: var(--accent); }
+  .choice-icon {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .choice-text { flex: 1; }
+  .choice-title { font-weight: 500; font-size: 14px; }
+  .choice-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .choice-btn.selected .choice-sub { color: #b89e30; }
+
+  /* ── Inputs ── */
+  .field-wrap { margin-bottom: 22px; }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .field-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--accent2); }
+  .field-input::placeholder { color: var(--text-dim); }
+  input[type="date"].field-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.6);
+    cursor: pointer;
+  }
+
+  /* ── Article table ── */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    background: var(--surface2);
+    padding: 11px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th:first-child { width: 56px; text-align: center; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #181c2a; }
+  tbody td { padding: 6px 8px; }
+  tbody td:first-child { text-align: center; }
+  .pos-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .cell-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .cell-input:focus { border-color: var(--accent2); background: #0f1117; }
+  .cell-input::placeholder { color: var(--text-dim); font-size: 11px; }
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 15px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+  .del-btn:hover { color: var(--danger); background: #2a1818; }
+
+  .table-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .paste-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .paste-hint kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-mid);
+  }
+
+  /* ── Summary ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .summary-key {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .summary-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .summary-articles {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .summary-articles-head {
+    background: var(--surface2);
+    padding: 10px 16px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 56px 1fr 90px 120px;
+    gap: 8px;
+  }
+  .summary-article-row {
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: 56px 1fr 90px 120px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    align-items: center;
+  }
+  .summary-article-row:last-child { border-bottom: none; }
+  .summary-article-row:nth-child(even) { background: #181c2a; }
+  .pos-num { color: var(--text-dim); font-size: 11px; }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 30px;
+  }
+  .btn {
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { border-color: var(--text-mid); color: var(--text); }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #f5d04f; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  .btn-success {
+    background: var(--success);
+    color: #000;
+    font-weight: 600;
+  }
+  .btn-success:hover { background: #5de080; }
+
+  .btn-small {
+    padding: 8px 14px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+  .btn-add {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+  }
+  .btn-add:hover { border-color: var(--accent2); color: var(--accent2); }
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--success);
+    color: #000;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ── Reset button ── */
+  .reset-link {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 16px;
+    display: block;
+    text-align: center;
+  }
+  .reset-link:hover { color: var(--text); }
+
+  .wizard { transition: max-width 0.2s; }
+  .wizard.wide { max-width: 1400px; }
+  .grid-tools { display:flex; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap; font-size:12px; color:var(--text-dim); }
+  .grid-tools label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .grid-wrap { border:1px solid var(--border); border-radius:var(--radius); overflow:auto; max-height:62vh; margin-bottom:8px; }
+  table.grid { border-collapse:separate; border-spacing:0; width:max-content; }
+  table.grid th { position:sticky; background:var(--surface2); z-index:2; border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:4px 8px; text-align:left; vertical-align:top; font-size:10px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-dim); width:150px; min-width:150px; max-width:150px; }
+  table.grid tr.h1 th { top:0; height:58px; overflow:hidden; }
+  table.grid tr.h2 th { top:58px; height:38px; padding:3px 4px; z-index:2; }
+  table.grid th .col-letter { display:block; font-family:'IBM Plex Mono',monospace; color:var(--accent); font-size:10px; }
+  table.grid th.rownum, table.grid td.rownum { position:sticky; left:0; z-index:3; width:44px; min-width:44px; max-width:44px; text-align:center; background:var(--surface2); }
+  table.grid td { border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:2px 3px; }
+  table.grid td.rownum { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim); z-index:1; }
+  table.grid .cell-input { font-size:12px; padding:6px 7px; width:100%; }
+  table.grid tr.h2 .cell-input { background:var(--bg); border-color:var(--border); font-size:11px; }
+  table.grid td.changed .cell-input { color:var(--accent); }
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Dachser <span class="logo-sep">|</span> WE/WA Creator</div>
+    <div class="logo-sub" style="margin-top:2px;">Umlagerungsassistent</div>
+  </div>
+</header>
+
+<main>
+  <div class="wizard" id="wizard">
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressBar">
+      <div class="step-dot active" data-step="1">
+        <div class="dot-circle">1</div>
+        <div class="dot-label">Typ</div>
+      </div>
+      <div class="step-dot" data-step="2">
+        <div class="dot-circle">2</div>
+        <div class="dot-label">Richtung</div>
+      </div>
+      <div class="step-dot" data-step="3">
+        <div class="dot-circle">3</div>
+        <div class="dot-label">Referenz</div>
+      </div>
+      <div class="step-dot" data-step="4">
+        <div class="dot-circle">4</div>
+        <div class="dot-label">Datum</div>
+      </div>
+      <div class="step-dot" data-step="5">
+        <div class="dot-circle">5</div>
+        <div class="dot-label">Artikel</div>
+      </div>
+      <div class="step-dot" data-step="6">
+        <div class="dot-circle">6</div>
+        <div class="dot-label">Erstellen</div>
+      </div>
+    </div>
+
+    <!-- Step 1: WE oder WA -->
+    <div class="card" id="step1">
+      <div class="step-label">Schritt 1 / 5</div>
+      <div class="step-title">Welche Datei möchtest du erstellen?</div>
+      <div class="step-hint">Wähle ob du eine Warenausgangs- oder Wareneingangs-Datei für DACHSER benötigst.</div>
+      <div class="choices">
+        <button class="choice-btn" data-val="WA" onclick="selectChoice(this, 'fileType')">
+          <div class="choice-icon">📤</div>
+          <div class="choice-text">
+            <div class="choice-title">WA – Warenausgang</div>
+            <div class="choice-sub">DACHSER-DELIVERYORDER-CSV3</div>
+          </div>
+        </button>
+        <button class="choice-btn" data-val="WE" onclick="selectChoice(this, 'fileType')">
+          <div class="choice-icon">📥</div>
+          <div class="choice-text">
+            <div class="choice-title">WE – Wareneingang</div>
+            <div class="choice-sub">DACHSER-AVIS-CSV</div>
+          </div>
+        </button>
+        <button class="choice-btn" data-val="VERNICHTUNG" onclick="selectChoice(this, 'fileType')">
+          <div class="choice-icon">🗑️</div>
+          <div class="choice-text">
+            <div class="choice-title">WA – Vernichtung</div>
+            <div class="choice-sub">DACHSER-DELIVERYORDER-CSV3</div>
+          </div>
+        </button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goStep(2)" id="btn1" disabled>Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Richtung -->
+    <div class="card" id="step2" style="display:none">
+      <!-- Panel A: Richtung (WA / WE) -->
+      <div id="step2-direction">
+        <div class="step-label">Schritt 2 / 5</div>
+        <div class="step-title">Wohin soll umgelagert werden?</div>
+        <div class="step-hint">Wähle die Umlagerungsrichtung zwischen den Lagern.</div>
+        <div class="choices">
+          <button class="choice-btn" data-val="ECOM_TO_COSM" onclick="selectChoice(this, 'direction')">
+            <div class="choice-icon">🏪</div>
+            <div class="choice-text">
+              <div id="dir-title-ecom" class="choice-title">Kanebo E-Com → Kanebo Cosmetic</div>
+              <div id="dir-sub-ecom" class="choice-sub">Lager 46113078 → Empfänger 3009516</div>
+            </div>
+          </button>
+          <button class="choice-btn" data-val="COSM_TO_ECOM" onclick="selectChoice(this, 'direction')">
+            <div class="choice-icon">🔄</div>
+            <div class="choice-text">
+              <div id="dir-title-cosm" class="choice-title">Kanebo Cosmetic → Kanebo E-Com</div>
+              <div id="dir-sub-cosm" class="choice-sub">Lager 3009516 → Empfänger 46113078</div>
+            </div>
+          </button>
+        </div>
+      </div>
+      <!-- Panel B: Einlagerer (Vernichtung) -->
+      <div id="step2-vernichtung" style="display:none">
+        <div class="step-label">Schritt 2 / 5</div>
+        <div class="step-title">Einlagerer-Nummer</div>
+        <div class="step-hint">Für welchen Einlagerer soll die Vernichtung durchgeführt werden?</div>
+        <div class="field-wrap">
+          <label class="field-label">Einlagerer auswählen</label>
+          <select class="field-input" id="einlagererSelect" onchange="onEinlagererSelect()">
+            <option value="">— Bitte wählen —</option>
+            <option value="3009516">Kanebo Cosmetic – 3009516</option>
+            <option value="46113078">Kanebo E-Com – 46113078</option>
+            <option value="46283151">Farrow and Ball – 46283151</option>
+            <option value="CUSTOM">Freifeld (manuell eingeben)</option>
+          </select>
+        </div>
+        <div class="field-wrap" id="einlagererFreeWrap" style="display:none">
+          <label class="field-label">Einlagerer-Nummer (manuell)</label>
+          <input class="field-input" type="text" id="einlagererInput" placeholder="z.B. 12345678" oninput="onEinlagererInput()">
+        </div>
+      </div>
+      <!-- Panel C: Auslagerungstyp (nur Vernichtung) -->
+      <div id="step2-typ" style="display:none">
+        <div class="step-label">Schritt 2 / 5 · Auslagerungstyp</div>
+        <div class="step-title">Auslagerungstyp wählen</div>
+        <div class="step-hint">Der Auslagerungstyp steht in Spalte O (Voucher type key). Standard: Farrow and Ball = 460, Kanebo = 431.</div>
+        <div class="field-wrap">
+          <label class="field-label">Auslagerungstyp</label>
+          <select class="field-input" id="typSelect" onchange="onTypSelect()">
+            <option value="431">431 – Kanebo (Standard)</option>
+            <option value="460">460 – Farrow and Ball (Standard)</option>
+            <option value="320">320</option>
+            <option value="CUSTOM">Freifeld (manuell eingeben)</option>
+          </select>
+        </div>
+        <div class="field-wrap" id="typFreeWrap" style="display:none">
+          <label class="field-label">Auslagerungstyp (manuell)</label>
+          <input class="field-input" type="text" id="typInput" placeholder="z.B. 431" oninput="onTypInput()">
+        </div>
+        <div class="step-hint" id="typInfo" style="margin-bottom:0"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="back2()">← Zurück</button>
+        <button class="btn btn-primary" onclick="next2()" id="btn2" disabled>Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Referenznummer -->
+    <div class="card" id="step3" style="display:none">
+      <div class="step-label">Schritt 3 / 5</div>
+      <div class="step-title">Referenznummer vergeben</div>
+      <div class="step-hint">Diese Nummer erscheint in Spalte E (Order reference number customer).</div>
+      <div class="field-wrap">
+        <label class="field-label">Referenznummer</label>
+        <input class="field-input" type="text" id="refInput" placeholder="z.B. REPLEN 2025-001" oninput="onRefInput()">
+        <div class="error-msg" id="refError">Bitte eine Referenznummer eingeben.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="back3()">← Zurück</button>
+        <button class="btn btn-primary" onclick="goStep(4)" id="btn3" disabled>Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Datum -->
+    <div class="card" id="step4" style="display:none">
+      <div class="step-label">Schritt 4 / 5</div>
+      <div class="step-title">Ausführungsdatum wählen</div>
+      <div class="step-hint">Das Datum wird im Format <code style="color:var(--accent);font-family:'IBM Plex Mono',monospace">YYYYMMDD</code> in Spalte S der CSV gespeichert.</div>
+      <div class="field-wrap">
+        <label class="field-label">Datum der Umlagerung</label>
+        <input class="field-input" type="date" id="dateInput" oninput="onDateInput()">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Zurück</button>
+        <button class="btn btn-primary" onclick="goStep(5)" id="btn4" disabled>Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Artikel -->
+    <div class="card" id="step5" style="display:none">
+      <div class="step-label">Schritt 5 / 5</div>
+      <div class="step-title">Artikel einfügen</div>
+      <div class="step-hint">Trage Artikelnummern, Mengen und Batch-Nummern ein. Du kannst direkt aus Excel kopieren und mit <kbd style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">Strg+V</kbd> in die erste Zelle einer leeren Zeile einfügen.</div>
+
+      <div class="paste-hint">
+        💡 Spaltenreihenfolge beim Einfügen aus Excel:
+        <kbd>Artikelnummer</kbd> <kbd>Menge</kbd> <kbd>Batch</kbd>
+      </div>
+
+      <div class="table-actions">
+        <button class="btn btn-small btn-add" onclick="addRow()">+ Zeile hinzufügen</button>
+        <button class="btn btn-small btn-clear" onclick="clearRows()">Alle löschen</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="articleTable">
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Artikelnummer</th>
+              <th>Menge</th>
+              <th>Batch</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="articleBody">
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(4)">← Zurück</button>
+        <button class="btn btn-primary" onclick="goStep(6)" id="btn5" disabled>Zusammenfassung →</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Zusammenfassung & Download -->
+    <div class="card" id="step6" style="display:none">
+      <div class="step-label">Fertig – Überprüfen & Herunterladen</div>
+      <div class="step-title">Zusammenfassung</div>
+      <div class="step-hint">Bitte überprüfe alle Angaben. Alle Felder der Datei sind vorbelegt und können hier direkt bearbeitet werden. Die Zeile unter den Spaltenköpfen setzt einen Wert für alle Zeilen auf einmal. Mit „CSV herunterladen" erhältst du die fertige Datei.</div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="grid-tools">
+        <label><input type="checkbox" id="hideEmpty" onchange="renderGrid()"> Nur befüllte Spalten anzeigen</label>
+        <button class="btn btn-small btn-clear" onclick="regenerateGrid()">Änderungen verwerfen</button>
+      </div>
+      <div class="grid-wrap"><table class="grid" id="dataGrid"></table></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goStep(5)">← Zurück</button>
+        <button class="btn btn-success" onclick="downloadCSV()">⬇ CSV herunterladen</button>
+      </div>
+      <button class="reset-link" onclick="resetAll()">Neue Datei erstellen</button>
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast">✓ CSV-Datei wurde heruntergeladen!</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const state = {
+  voucher: '',
+  voucherForEinl: null,
+  grid: null,
+  gridSig: '',
+  fileType: null,
+  direction: null,
+  einlagerer: '',
+  reference: '',
+  date: '',
+  articles: []
+};
+
+let currentStep = 1;
+let rowCount = 0;
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function goStep(n) {
+  if (n === 6) buildSummary();
+  document.getElementById('step' + currentStep).style.display = 'none';
+  document.getElementById('step' + n).style.display = 'block';
+  // Show correct step 2 panel based on fileType
+  if (n === 2) {
+    const isVernichtung = state.fileType === 'VERNICHTUNG';
+    const isWE = state.fileType === 'WE';
+    showStep2Panel(isVernichtung ? 'einl' : 'dir');
+    // Update direction labels for WE
+    if (isWE) {
+      document.getElementById('dir-title-ecom').textContent = 'Wareneingang Kanebo E-Com';
+      document.getElementById('dir-sub-ecom').textContent = 'Einlagerer 46113078';
+      document.getElementById('dir-title-cosm').textContent = 'Wareneingang Kanebo Cosmetic';
+      document.getElementById('dir-sub-cosm').textContent = 'Einlagerer 3009516';
+    } else {
+      document.getElementById('dir-title-ecom').textContent = 'Kanebo E-Com → Kanebo Cosmetic';
+      document.getElementById('dir-sub-ecom').textContent = 'Lager 46113078 → Empfänger 3009516';
+      document.getElementById('dir-title-cosm').textContent = 'Kanebo Cosmetic → Kanebo E-Com';
+      document.getElementById('dir-sub-cosm').textContent = 'Lager 3009516 → Empfänger 46113078';
+    }
+  }
+  currentStep = n;
+  document.getElementById('wizard').classList.toggle('wide', n === 6);
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  document.querySelectorAll('.step-dot').forEach(dot => {
+    const s = parseInt(dot.dataset.step);
+    dot.classList.toggle('active', s === currentStep);
+    dot.classList.toggle('done', s < currentStep);
+  });
+}
+
+// ── Step 1 & 2: Choice buttons ─────────────────────────────────────────────
+function selectChoice(btn, field) {
+  btn.closest('.choices').querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state[field] = btn.dataset.val;
+
+  if (field === 'fileType') {
+    document.getElementById('btn1').disabled = false;
+    // Reset step 2 state when type changes
+    state.direction = null;
+    state.einlagerer = '';
+    document.getElementById('btn2').disabled = true;
+    document.querySelectorAll('#step2-direction .choice-btn').forEach(b => b.classList.remove('selected'));
+    if (document.getElementById('einlagererInput')) document.getElementById('einlagererInput').value = '';
+  }
+  if (field === 'direction') document.getElementById('btn2').disabled = false;
+}
+
+function onEinlagererSelect() {
+  const sel = document.getElementById('einlagererSelect').value;
+  const freeWrap = document.getElementById('einlagererFreeWrap');
+  if (sel === 'CUSTOM') {
+    freeWrap.style.display = 'block';
+    const freeVal = document.getElementById('einlagererInput').value.trim();
+    state.einlagerer = freeVal;
+    document.getElementById('btn2').disabled = freeVal.length === 0;
+  } else {
+    freeWrap.style.display = 'none';
+    state.einlagerer = sel;
+    document.getElementById('btn2').disabled = sel.length === 0;
+  }
+}
+
+function onEinlagererInput() {
+  const val = document.getElementById('einlagererInput').value.trim();
+  state.einlagerer = val;
+  document.getElementById('btn2').disabled = val.length === 0;
+}
+
+// ── Step 2: Panels / Auslagerungstyp ──────────────────────────────────────
+let step2Panel = 'dir';
+function showStep2Panel(p) {
+  step2Panel = p;
+  document.getElementById('step2-direction').style.display = p === 'dir' ? 'block' : 'none';
+  document.getElementById('step2-vernichtung').style.display = p === 'einl' ? 'block' : 'none';
+  document.getElementById('step2-typ').style.display = p === 'typ' ? 'block' : 'none';
+  const ok = p === 'dir' ? !!state.direction : p === 'einl' ? !!state.einlagerer : !!state.voucher;
+  document.getElementById('btn2').disabled = !ok;
+}
+
+function defaultVoucher(einl) { return einl === '46283151' ? '460' : '431'; }
+
+function initTypPanel() {
+  // Standardwert nur setzen, wenn sich der Einlagerer geaendert hat
+  if (state.voucherForEinl !== state.einlagerer) {
+    state.voucher = defaultVoucher(state.einlagerer);
+    state.voucherForEinl = state.einlagerer;
+  }
+  const sel = document.getElementById('typSelect');
+  const known = ['431', '460', '320'];
+  if (known.includes(state.voucher)) {
+    sel.value = state.voucher;
+    document.getElementById('typFreeWrap').style.display = 'none';
+  } else {
+    sel.value = 'CUSTOM';
+    document.getElementById('typFreeWrap').style.display = 'block';
+    document.getElementById('typInput').value = state.voucher;
+  }
+  const names = { '46283151': 'Farrow and Ball', '3009516': 'Kanebo Cosmetic', '46113078': 'Kanebo E-Com' };
+  document.getElementById('typInfo').textContent = `Einlagerer: ${names[state.einlagerer] || state.einlagerer} – Standard-Auslagerungstyp: ${defaultVoucher(state.einlagerer)}`;
+}
+
+function onTypSelect() {
+  const v = document.getElementById('typSelect').value;
+  if (v === 'CUSTOM') {
+    document.getElementById('typFreeWrap').style.display = 'block';
+    state.voucher = document.getElementById('typInput').value.trim();
+  } else {
+    document.getElementById('typFreeWrap').style.display = 'none';
+    state.voucher = v;
+  }
+  document.getElementById('btn2').disabled = !state.voucher;
+}
+function onTypInput() {
+  state.voucher = document.getElementById('typInput').value.trim();
+  document.getElementById('btn2').disabled = !state.voucher;
+}
+
+function next2() {
+  if (state.fileType === 'VERNICHTUNG' && step2Panel === 'einl') {
+    initTypPanel();
+    showStep2Panel('typ');
+  } else {
+    goStep(3);
+  }
+}
+function back2() {
+  if (step2Panel === 'typ') showStep2Panel('einl');
+  else goStep(1);
+}
+function back3() {
+  goStep(2);
+  if (state.fileType === 'VERNICHTUNG') { initTypPanel(); showStep2Panel('typ'); }
+}
+
+// ── Step 3: Reference ─────────────────────────────────────────────────────
+function onRefInput() {
+  const input = document.getElementById('refInput');
+  input.value = input.value.toUpperCase();
+  const val = input.value.trim();
+  state.reference = val;
+  document.getElementById('btn3').disabled = val.length === 0;
+}
+
+// ── Step 4: Date ──────────────────────────────────────────────────────────
+function onDateInput() {
+  const val = document.getElementById('dateInput').value;
+  state.date = val;
+  document.getElementById('btn4').disabled = val.length === 0;
+}
+
+function formatDateForCSV(isoDate) {
+  // "2025-02-17" → "20250217"
+  return isoDate.replace(/-/g, '');
+}
+
+function formatDateDisplay(isoDate) {
+  if (!isoDate) return '';
+  const [y, m, d] = isoDate.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+// ── Step 5: Article table ─────────────────────────────────────────────────
+function addRow(artNr = '', qty = '', batch = '') {
+  rowCount++;
+  const tbody = document.getElementById('articleBody');
+  const tr = document.createElement('tr');
+  tr.id = 'row_' + rowCount;
+  tr.innerHTML = `
+    <td><span class="pos-badge">—</span></td>
+    <td><input class="cell-input" placeholder="Artikelnummer" value="${artNr}" oninput="validateArticles()"></td>
+    <td><input class="cell-input" placeholder="Menge" value="${qty}" oninput="validateArticles()"></td>
+    <td><input class="cell-input" placeholder="Batch" value="${batch}" onkeydown="handleTabOnBatch(event, '${rowCount}')" oninput="validateArticles()"></td>
+    <td><button class="del-btn" onclick="deleteRow('row_${rowCount}')">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  updatePositions();
+  validateArticles();
+
+  // Only focus when step 5 is actually visible
+  if (currentStep === 5) {
+    tr.querySelector('.cell-input').focus();
+  }
+}
+
+function handleTabOnBatch(e, rowId) {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    const nextRow = document.getElementById('row_' + (parseInt(rowId) + 1));
+    if (!nextRow) {
+      e.preventDefault();
+      addRow();
+    }
+  }
+}
+
+function deleteRow(id) {
+  document.getElementById(id)?.remove();
+  updatePositions();
+  validateArticles();
+}
+
+function clearRows() {
+  document.getElementById('articleBody').innerHTML = '';
+  rowCount = 0;
+  validateArticles();
+}
+
+function updatePositions() {
+  document.querySelectorAll('#articleBody tr').forEach((tr, i) => {
+    tr.querySelector('.pos-badge').textContent = (i + 1) * 10;
+  });
+}
+
+function getArticles() {
+  const rows = document.querySelectorAll('#articleBody tr');
+  return Array.from(rows).map((tr, i) => {
+    const inputs = tr.querySelectorAll('.cell-input');
+    return {
+      pos: (i + 1) * 10,
+      artNr: inputs[0].value.trim(),
+      qty: inputs[1].value.trim(),
+      batch: inputs[2].value.trim()
+    };
+  }).filter(r => r.artNr || r.qty);
+}
+
+function addRowSilent(artNr = '', qty = '', batch = '') {
+  // Like addRow but without auto-focus – used during paste
+  rowCount++;
+  const tbody = document.getElementById('articleBody');
+  const tr = document.createElement('tr');
+  tr.id = 'row_' + rowCount;
+  tr.innerHTML = `
+    <td><span class="pos-badge">—</span></td>
+    <td><input class="cell-input" placeholder="Artikelnummer" value="${artNr}" oninput="validateArticles()"></td>
+    <td><input class="cell-input" placeholder="Menge" value="${qty}" oninput="validateArticles()"></td>
+    <td><input class="cell-input" placeholder="Batch" value="${batch}" oninput="validateArticles()"></td>
+    <td><button class="del-btn" onclick="deleteRow('row_${rowCount}')">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function validateArticles() {
+  const articles = getArticles();
+  const valid = articles.length > 0 && articles.every(a => a.artNr && a.qty);
+  document.getElementById('btn5').disabled = !valid;
+}
+
+// ── Paste from Excel ───────────────────────────────────────────────────────
+document.addEventListener('paste', function(e) {
+  if (currentStep !== 5) return;
+
+  const active = document.activeElement;
+  if (!active || !active.closest('#articleTable')) return;
+
+  e.preventDefault();
+
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  // Keep empty lines – they represent empty cells in Excel (e.g. missing batch)
+  // Only trim trailing empty lines at the very end
+  const rawLines = text.split(/\r?\n/);
+  // Remove trailing empty lines only
+  while (rawLines.length && !rawLines[rawLines.length - 1].trim()) rawLines.pop();
+  const pasteLines = rawLines;
+  if (!pasteLines.length) return;
+
+  // Determine which column was focused (0=Artikelnummer, 1=Menge, 2=Batch)
+  const focusedRow = active.closest('tr');
+  const focusedInputs = focusedRow ? Array.from(focusedRow.querySelectorAll('.cell-input')) : [];
+  const focusedColIndex = focusedInputs.indexOf(active); // -1 if not found
+
+  // Determine start row
+  const allRows = Array.from(document.querySelectorAll('#articleBody tr'));
+  const startRowIndex = focusedRow ? allRows.indexOf(focusedRow) : allRows.length;
+
+  // Detect multi-column: check ALL non-empty lines, not just the first
+  // Excel often adds trailing tabs even to single-column copies
+  // A paste is multi-column only if multiple non-empty values appear on the SAME line
+  const isMultiColumn = pasteLines.some(line => {
+    const parts = line.split(/\t/).map(p => p.trim()).filter(p => p !== '');
+    return parts.length > 1;
+  });
+
+  let rowOffset = 0; // tracks how many rows we've actually written to
+
+  pasteLines.forEach((line) => {
+    const parts = line.split(/\t/);
+
+    if (!isMultiColumn) {
+      const targetCol = focusedColIndex >= 0 ? focusedColIndex : 0;
+      const val = parts[0].trim();
+
+      const targetRowIndex = startRowIndex + rowOffset;
+      const currentRows = document.querySelectorAll('#articleBody tr');
+
+      // Always advance rowOffset – empty cell means: skip this row, leave it blank
+      rowOffset++;
+
+      // If value is empty, don't write anything to this row
+      if (val === '') return;
+
+      let tr;
+      if (targetRowIndex < currentRows.length) {
+        tr = currentRows[targetRowIndex];
+      } else {
+        addRowSilent('', '', '');
+        tr = document.querySelector('#articleBody tr:last-child');
+      }
+
+      tr.querySelectorAll('.cell-input')[targetCol].value = val;
+
+    } else {
+      // Multi-column paste: always advance row by row, no skipping
+      const targetRowIndex = startRowIndex + rowOffset;
+      const currentRows = document.querySelectorAll('#articleBody tr');
+
+      let tr;
+      if (targetRowIndex < currentRows.length) {
+        tr = currentRows[targetRowIndex];
+      } else {
+        addRowSilent('', '', '');
+        tr = document.querySelector('#articleBody tr:last-child');
+      }
+
+      const inputs = tr.querySelectorAll('.cell-input');
+      // Extract the 1st, 2nd, 3rd non-empty values from the line
+      // This handles Excel copying non-adjacent columns (e.g. V, Z, AC)
+      // which sends empty tabs for skipped columns in between
+      const nonEmptyParts = parts.map(p => p.trim()).filter(p => p !== '');
+      if (nonEmptyParts[0] !== undefined) inputs[0].value = nonEmptyParts[0];
+      if (nonEmptyParts[1] !== undefined) inputs[1].value = nonEmptyParts[1];
+      if (nonEmptyParts[2] !== undefined) inputs[2].value = nonEmptyParts[2];
+      rowOffset++;
+    }
+  });
+
+  updatePositions();
+  validateArticles();
+});
+
+// ── Step 6: Daten bearbeiten ──────────────────────────────────────────────
+const WA_HEADERS = [
+  'Identifier Application ID','Customer number warehouse','Storage Customer number',
+  'Customer number principal','Order reference number customer',
+  'Original consignee customer number','Name 1 consignee','Name 2 consignee',
+  'Name 3 consignee','Adress extension consignee','Street consignee',
+  'National code consignee','Postal code consignee','City consignee',
+  'Voucher type key','Shipping route','Term','Dispatch','Delivery date fixed',
+  'Delivery date to','Purchase order number consignee','Purchase order date consignee',
+  'GLN Consignee','Reference 2','Reference 3','Language Key','TailLift Y/ N',
+  'Notification Type: booking(AP) / notification(AS)','Contact Name Consignee',
+  'Contact Phone Consignee','Contact Mobile Consignee','Contact Fax Consignee',
+  'Contact Email Consignee','Qualifier special field head','Special field head',
+  'Header text type','Header text position','Header text',
+  'Position number customer','Article number','Quantity','SSCC code',
+  'External package id','Batch','BestBefore Date','Product Variant',
+  'Variable Classification','Value of goods','Value of goods currency (e.g. EUR)',
+  'Qualifier special field position','Special field position','Position text type',
+  'Position text position','Position text','Disposal Address Type',
+  'Disposal Address Original customer number','Disposal Address Name 1',
+  'Disposal Address Name 2','Disposal Address Name 3','Disposal Address extension',
+  'Disposal Address Street','Disposal Address National code',
+  'Disposal Address Postal code','Disposal Address City','Disposal Address GLN'
+];
+const WE_HEADERS = [
+  'Laufende Nummer Avis','Kundennummer Warehouse','Kundennummer Einlagerer',
+  'Wareneingangsreferenz','Wareneingangsreferenz 2','Belegart','Lieferant ID',
+  'Lieferant Name','Lieferant Straße','Lieferant Länderkennzeichen',
+  'Lieferant PLZ','Lieferant Ort','Wareneingangsdatum',
+  'Qualifier Spezialfeld 1','Spezialfeld 1','Qualifier Spezialfeld 2',
+  'Spezialfeld 2','Positionsnummer','Packmittelart','NVE',
+  'Externe Packstück-ID','Artikelnummer','Produktvariante','Bestellnummer',
+  'Bestellposition','Menge','Mengeneinheit','MHD','Charge','VKL',
+  'Sperrgrund','Qualifier Spezialfeld 1','Spezialfeld 1',
+  'Qualifier Spezialfeld 2','Spezialfeld 2'
+];
+
+function colLetter(i) {
+  let s = '';
+  for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s;
+  return s;
+}
+function escHtml(v) { return String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// Zeile fuer WA (Umlagerung) und WA Vernichtung
+function buildWARow(a) {
+  const dateStr = formatDateForCSV(state.date);
+  const row = new Array(65).fill('');
+  row[0]  = 'DACHSER-DELIVERYORDER-CSV3';   // A
+  row[1]  = '183';                           // B Customer number warehouse
+  row[4]  = state.reference;                 // E
+  row[15] = 'INT';                           // P Shipping route
+  row[18] = dateStr;                         // S Delivery date fixed
+  row[38] = String(a.pos);                   // AM
+  row[39] = a.artNr;                         // AN
+  row[40] = a.qty;                           // AO
+  row[43] = a.batch;                         // AR
+
+  if (state.fileType === 'VERNICHTUNG') {
+    const isFB = state.einlagerer === '46283151';
+    row[2]  = state.einlagerer;                          // C
+    row[3]  = state.einlagerer;                          // D
+    row[5]  = isFB ? 'DACHSER_BIEBESHEI' : '183';        // F
+    row[14] = state.voucher;                             // O Voucher type key (Auslagerungstyp)
+    row[20] = isFB ? 'Farrow and Ball Vernichtung' : 'SENSAI COSMETICS'; // U
+  } else {
+    const ecom = state.direction === 'ECOM_TO_COSM';
+    row[2]  = ecom ? '46113078' : '3009516';             // C
+    row[3]  = ecom ? '46113078' : '3009516';             // D
+    row[5]  = ecom ? '3009516'  : '46113078';            // F
+    if (ecom) {
+      row[6]  = 'Kanebo Cosmetic';                       // G
+      row[10] = 'Lise Meitner Straße 2';                 // K
+      row[11] = 'D';                                     // L
+      row[12] = '64584';                                 // M
+      row[13] = 'Biebesheim am Rhein';                   // N
+    }
+    row[14] = '320';                                     // O Voucher type key
+    row[20] = 'SENSAI COSMETICS';                        // U
+  }
+  return row;
+}
+
+function buildWERow(a) {
+  const ecom = state.direction === 'ECOM_TO_COSM';
+  const row = new Array(35).fill('');
+  row[0]  = '1';                                   // A
+  row[1]  = '183';                                 // B
+  row[2]  = ecom ? '46113078' : '3009516';         // C Einlagerer
+  row[3]  = state.reference;                       // D
+  row[4]  = 'SENSAI WEBSHOP';                      // E
+  row[5]  = '150';                                 // F Belegart
+  row[6]  = ecom ? '3009516' : '1';                // G Lieferant ID
+  row[12] = formatDateForCSV(state.date);          // M
+  row[17] = String(a.pos);                         // R
+  row[21] = a.artNr;                               // V
+  row[25] = a.qty;                                 // Z
+  row[28] = a.batch;                               // AC
+  return row;
+}
+
+function inputSignature() {
+  return JSON.stringify([state.fileType, state.direction, state.einlagerer, state.voucher, state.reference, state.date, state.articles]);
+}
+
+function makeGrid() {
+  const we = state.fileType === 'WE';
+  const rows = state.articles.map(a => we ? buildWERow(a) : buildWARow(a));
+  return {
+    we,
+    headers: we ? WE_HEADERS : WA_HEADERS,
+    rows,
+    orig: rows.map(r => r.slice()),
+    qtyIdx: we ? 25 : 40
+  };
+}
+
+function regenerateGrid() {
+  state.grid = makeGrid();
+  state.gridSig = inputSignature();
+  renderGrid();
+  renderSummaryCards();
+}
+
+function buildSummary() {
+  state.articles = getArticles();
+  // Bearbeitete Daten nur dann neu erzeugen, wenn sich die Eingaben geaendert haben
+  if (!state.grid || state.gridSig !== inputSignature()) {
+    state.grid = makeGrid();
+    state.gridSig = inputSignature();
+  }
+  renderGrid();
+  renderSummaryCards();
+}
+
+function renderSummaryCards() {
+  const g = state.grid;
+  const dirLabels = {
+    'ECOM_TO_COSM': state.fileType === 'WE' ? 'Wareneingang Kanebo E-Com' : 'E-Com → Cosmetic',
+    'COSM_TO_ECOM': state.fileType === 'WE' ? 'Wareneingang Kanebo Cosmetic' : 'Cosmetic → E-Com'
+  };
+  const isV = state.fileType === 'VERNICHTUNG';
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-item">
+      <div class="summary-key">Datei-Typ</div>
+      <div class="summary-val">${state.fileType === 'WA' ? '📤 WA – Warenausgang' : isV ? '🗑️ WA – Vernichtung' : '📥 WE – Wareneingang'}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-key">${isV ? 'Einlagerer / Auslagerungstyp' : 'Richtung'}</div>
+      <div class="summary-val">${isV ? escHtml(state.einlagerer) + ' / ' + escHtml(state.voucher) : (dirLabels[state.direction] || '—')}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-key">Referenznummer</div>
+      <div class="summary-val">${escHtml(state.reference)}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-key">Ausführungsdatum</div>
+      <div class="summary-val">${formatDateDisplay(state.date)} <span style="color:var(--text-dim);font-size:11px">(→ ${formatDateForCSV(state.date)})</span></div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-key">Anzahl Positionen</div>
+      <div class="summary-val">${g.rows.length}</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-key">Gesamt-Menge (aus Tabelle)</div>
+      <div class="summary-val">${g.rows.reduce((s, r) => s + (parseInt(r[g.qtyIdx]) || 0), 0)}</div>
+    </div>`;
+}
+
+function renderGrid() {
+  const g = state.grid;
+  const hideEmpty = document.getElementById('hideEmpty').checked;
+  const cols = [];
+  g.headers.forEach((h, i) => {
+    if (!hideEmpty || g.rows.some(r => String(r[i]).trim() !== '')) cols.push(i);
+  });
+  let html = '<thead><tr class="h1"><th class="rownum">#</th>' +
+    cols.map(i => `<th title="${escHtml(g.headers[i])}"><span class="col-letter">${colLetter(i)}</span>${escHtml(g.headers[i])}</th>`).join('') +
+    '</tr><tr class="h2"><th class="rownum" title="Wert für alle Zeilen setzen">alle</th>' +
+    cols.map(i => `<th><input class="cell-input bulk" data-c="${i}" placeholder="für alle Zeilen" title="Wert eintragen und Enter drücken: gilt für alle Zeilen"></th>`).join('') +
+    '</tr></thead><tbody>';
+  g.rows.forEach((r, ri) => {
+    html += `<tr><td class="rownum">${ri + 1}</td>` + cols.map(i =>
+      `<td class="${r[i] !== g.orig[ri][i] ? 'changed' : ''}"><input class="cell-input" data-r="${ri}" data-c="${i}" value="${escHtml(r[i])}"></td>`).join('') + '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('dataGrid').innerHTML = html;
+}
+
+(function initGridEvents() {
+  const t = document.getElementById('dataGrid');
+  t.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.classList.contains('cell-input') || el.classList.contains('bulk')) return;
+    const r = +el.dataset.r, c = +el.dataset.c;
+    state.grid.rows[r][c] = el.value;
+    el.parentElement.classList.toggle('changed', el.value !== state.grid.orig[r][c]);
+    renderSummaryCards();
+  });
+  t.addEventListener('change', e => {
+    const el = e.target;
+    if (!el.classList.contains('bulk') || el.value === '') return;
+    const c = +el.dataset.c;
+    state.grid.rows.forEach(r => { r[c] = el.value; });
+    el.value = '';
+    renderGrid();
+    renderSummaryCards();
+  });
+})();
+
+// ── CSV Generation ─────────────────────────────────────────────────────────
+function csvCell(v) { return String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/;/g, ','); }
+
+function buildCSV() {
+  const g = state.grid;
+  const lines = [];
+  if (g.we) lines.push('DACHSER-AVIS-CSV' + ';'.repeat(g.headers.length - 1));
+  lines.push(g.headers.join(';'));
+  g.rows.forEach(r => lines.push(r.map(csvCell).join(';')));
+  return lines.join('\r\n');
+}
+
+function downloadCSV() {
+  const csv = buildCSV();
+  let dirTag;
+  if (state.fileType === 'VERNICHTUNG') {
+    dirTag = `Vernichtung ${state.einlagerer}`;
+  } else if (state.fileType === 'WE') {
+    dirTag = state.direction === 'ECOM_TO_COSM' ? 'Kanebo E-Com' : 'Kanebo Cosmetic';
+  } else {
+    dirTag = state.direction === 'ECOM_TO_COSM' ? 'E-Com zu Cos' : 'Cos zu E-Com';
+  }
+  const fileTypeLabel = state.fileType === 'VERNICHTUNG' ? 'WA' : state.fileType;
+  const filename = `${fileTypeLabel} ${state.reference} ${dirTag}.csv`;
+
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+function resetAll() {
+  state.fileType = null;
+  state.direction = null;
+  state.einlagerer = '';
+  state.voucher = '';
+  state.voucherForEinl = null;
+  state.grid = null;
+  state.gridSig = '';
+  document.getElementById('einlagererSelect').value = '';
+  document.getElementById('einlagererFreeWrap').style.display = 'none';
+  document.getElementById('hideEmpty').checked = false;
+  state.reference = '';
+  state.date = '';
+  state.articles = [];
+  rowCount = 0;
+
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('refInput').value = '';
+  document.getElementById('dateInput').value = '';
+  if (document.getElementById('einlagererInput')) document.getElementById('einlagererInput').value = '';
+  document.getElementById('articleBody').innerHTML = '';
+  document.getElementById('btn1').disabled = true;
+  document.getElementById('btn2').disabled = true;
+  document.getElementById('btn3').disabled = true;
+  document.getElementById('btn4').disabled = true;
+  document.getElementById('btn5').disabled = true;
+
+  goStep(1);
+}
+
+// ── Init: add 3 empty rows silently (step 5 is hidden on load) ────────────
+addRowSilent(); addRowSilent(); addRowSilent();
+updatePositions();
+</script>
+</body>
+</html>
