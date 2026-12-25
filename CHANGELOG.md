@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.21
+
+- Sync Check (Gegenstelle zum BananaLoot-Testraid "Sync Check"): zaehlt die vom Loot-Master empfangenen Roll-/Vergabe-Nachrichten pro Boss und quittiert den Boss-Abschluss; das Ergebnis steht im Chat und beim Loot-Master.
+
 ## v1.20
 
 - Weniger sinnlose Item-Anfragen: unbeantwortete Items werden dauerhaft nur noch alle 90 Tage (statt alle 3) beim Server angefragt, erst bei der echten Anfrage als "angefragt" gemerkt, und Tooltips (Hover/Popup/Historie) fragen unbekannte Items nicht mehr bei jedem Mal erneut an (stattdessen die mitgelieferte Datenbank).
