@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.24
+
+- **Fix (Forever-Client):** kein Lua-Fehler mehr beim Anvisieren. Forever haelt den Namen eines Ziels zeitweise geheim; die Boss-Hilfe ueberspringt solche Ziele. Im 1.12er Client aendert sich nichts.
+
 ## v1.23
 
 - **Ein Addon für beide Clients.** Derselbe Download läuft jetzt im 1.12er Client und im Forever-Client, das Addon erkennt selbst, wo es läuft. Im 1.12er Client ändert sich an der Bedienung nichts. Es sind neue Dateien dabei: WoW nach dem Update einmal ganz neu starten.
