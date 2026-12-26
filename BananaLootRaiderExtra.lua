@@ -14,7 +14,7 @@ end
 -- (keine zwei Spalten nebeneinander, siehe frueherer Overlap-Bug: lange
 -- deutsche Labels/Hinweistexte kollidierten bei zu knapper Platzierung).
 -- ============================================================
-local optFrame = CreateFrame("Frame", "BananaLootRaiderOptionsFrame", UIParent)
+local optFrame = BBCreateFrame("Frame", "BananaLootRaiderOptionsFrame", UIParent)
 optFrame:SetWidth(460)
 optFrame:SetHeight(700)
 optFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -39,7 +39,7 @@ optLogo:SetHeight(100)
 optLogo:SetPoint("TOP", optFrame, "TOP", 0, -8)
 optLogo:SetTexture(BananaLootRaider.IconPath("BananaLootRaider_Logo_256"))
 
-local optCloseBtn = CreateFrame("Button", "BananaLootRaiderOptionsCloseButton", optFrame, "UIPanelCloseButton")
+local optCloseBtn = BBCreateFrame("Button", "BananaLootRaiderOptionsCloseButton", optFrame, "UIPanelCloseButton")
 optCloseBtn:SetPoint("TOPRIGHT", optFrame, "TOPRIGHT", -4, -4)
 optCloseBtn:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -53,7 +53,7 @@ RegisterLocaleText(optTitle, "UI_TITLE_OPT")
 -- ------------------------------------------------------------
 -- Roll-Sync empfangen
 -- ------------------------------------------------------------
-local rollSyncCheck = CreateFrame("CheckButton", "BananaLootRaiderRollSyncCheck", optFrame, "UICheckButtonTemplate")
+local rollSyncCheck = BBCreateFrame("CheckButton", "BananaLootRaiderRollSyncCheck", optFrame, "UICheckButtonTemplate")
 rollSyncCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 18, -148)
 rollSyncCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -74,7 +74,7 @@ RegisterLocaleText(rollSyncHint, "OPT_ROLLSYNC_HINT")
 -- Trade-Tracking (naechster Abschnitt beginnt erst bei -276, damit auch
 -- ein 6-7-zeilig umbrechender Hinweistext oben druebor garantiert Platz hat)
 -- ------------------------------------------------------------
-local tradeTrackingCheck = CreateFrame("CheckButton", "BananaLootRaiderTradeTrackingCheck", optFrame, "UICheckButtonTemplate")
+local tradeTrackingCheck = BBCreateFrame("CheckButton", "BananaLootRaiderTradeTrackingCheck", optFrame, "UICheckButtonTemplate")
 tradeTrackingCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 18, -276)
 tradeTrackingCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -98,7 +98,7 @@ local soundSectionLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNor
 soundSectionLabel:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 20, -392)
 RegisterLocaleText(soundSectionLabel, "OPT_SOUND_LABEL")
 
-local soundEnabledCheck = CreateFrame("CheckButton", "BananaLootRaiderSoundEnabledCheck", optFrame, "UICheckButtonTemplate")
+local soundEnabledCheck = BBCreateFrame("CheckButton", "BananaLootRaiderSoundEnabledCheck", optFrame, "UICheckButtonTemplate")
 soundEnabledCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 18, -414)
 soundEnabledCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -108,7 +108,7 @@ local soundEnabledLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNor
 soundEnabledLabel:SetPoint("LEFT", soundEnabledCheck, "RIGHT", 2, 0)
 RegisterLocaleText(soundEnabledLabel, "OPT_SOUND_MASTER_LABEL")
 
-local soundRollCheck = CreateFrame("CheckButton", "BananaLootRaiderSoundRollCheck", optFrame, "UICheckButtonTemplate")
+local soundRollCheck = BBCreateFrame("CheckButton", "BananaLootRaiderSoundRollCheck", optFrame, "UICheckButtonTemplate")
 soundRollCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 30, -436)
 soundRollCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -118,7 +118,7 @@ local soundRollLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal
 soundRollLabel:SetPoint("LEFT", soundRollCheck, "RIGHT", 2, 0)
 RegisterLocaleText(soundRollLabel, "OPT_SOUND_ROLL_LABEL")
 
-local soundWinnerCheck = CreateFrame("CheckButton", "BananaLootRaiderSoundWinnerCheck", optFrame, "UICheckButtonTemplate")
+local soundWinnerCheck = BBCreateFrame("CheckButton", "BananaLootRaiderSoundWinnerCheck", optFrame, "UICheckButtonTemplate")
 soundWinnerCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 30, -458)
 soundWinnerCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -128,7 +128,7 @@ local soundWinnerLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNorm
 soundWinnerLabel:SetPoint("LEFT", soundWinnerCheck, "RIGHT", 2, 0)
 RegisterLocaleText(soundWinnerLabel, "OPT_SOUND_WINNER_LABEL")
 
-local soundClickCheck = CreateFrame("CheckButton", "BananaLootRaiderSoundClickCheck", optFrame, "UICheckButtonTemplate")
+local soundClickCheck = BBCreateFrame("CheckButton", "BananaLootRaiderSoundClickCheck", optFrame, "UICheckButtonTemplate")
 soundClickCheck:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 18, -480)
 soundClickCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -146,7 +146,7 @@ local languageLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal"
 languageLabel:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 20, -516)
 RegisterLocaleText(languageLabel, "OPT_LANGUAGE_LABEL")
 
-local langDeBtn = CreateFrame("Button", "BananaLootRaiderLangDeBtn", optFrame, "UIPanelButtonTemplate")
+local langDeBtn = BBCreateFrame("Button", "BananaLootRaiderLangDeBtn", optFrame, "UIPanelButtonTemplate")
 langDeBtn:SetWidth(90)
 langDeBtn:SetHeight(20)
 langDeBtn:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 26, -538)
@@ -158,7 +158,7 @@ langDeBtn:SetScript("OnClick", function()
     if BananaLootRaider_UI and BananaLootRaider_UI.ApplyLocaleAll then BananaLootRaider_UI:ApplyLocaleAll() end
 end)
 
-local langEnBtn = CreateFrame("Button", "BananaLootRaiderLangEnBtn", optFrame, "UIPanelButtonTemplate")
+local langEnBtn = BBCreateFrame("Button", "BananaLootRaiderLangEnBtn", optFrame, "UIPanelButtonTemplate")
 langEnBtn:SetWidth(90)
 langEnBtn:SetHeight(20)
 langEnBtn:SetPoint("LEFT", langDeBtn, "RIGHT", 10, 0)
@@ -178,14 +178,14 @@ local scaleLabel = optFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 scaleLabel:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 20, -570)
 RegisterLocaleText(scaleLabel, "OPT_SCALE_LABEL")
 
-local scaleEditBox = CreateFrame("EditBox", "BananaLootRaiderScaleEditBox", optFrame, "InputBoxTemplate")
+local scaleEditBox = BBCreateFrame("EditBox", "BananaLootRaiderScaleEditBox", optFrame, "InputBoxTemplate")
 scaleEditBox:SetWidth(50)
 scaleEditBox:SetHeight(20)
 scaleEditBox:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 26, -592)
 scaleEditBox:SetAutoFocus(false)
 scaleEditBox:SetNumeric(true)
 
-local scaleSaveBtn = CreateFrame("Button", "BananaLootRaiderScaleSaveBtn", optFrame, "UIPanelButtonTemplate")
+local scaleSaveBtn = BBCreateFrame("Button", "BananaLootRaiderScaleSaveBtn", optFrame, "UIPanelButtonTemplate")
 scaleSaveBtn:SetWidth(80)
 scaleSaveBtn:SetHeight(20)
 scaleSaveBtn:SetPoint("LEFT", scaleEditBox, "RIGHT", 16, 0)
@@ -226,7 +226,7 @@ end
 -- ============================================================
 -- 2) BEFEHLSUEBERSICHT
 -- ============================================================
-local helpFrame = CreateFrame("Frame", "BananaLootRaiderHelpFrame", UIParent)
+local helpFrame = BBCreateFrame("Frame", "BananaLootRaiderHelpFrame", UIParent)
 helpFrame:SetWidth(420)
 helpFrame:SetHeight(360)
 helpFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -249,18 +249,18 @@ local helpTitle = helpFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarg
 helpTitle:SetPoint("TOP", helpFrame, "TOP", 0, -16)
 RegisterLocaleText(helpTitle, "WIN_HELP_TITLE")
 
-local helpCloseBtn = CreateFrame("Button", "BananaLootRaiderHelpCloseButton", helpFrame, "UIPanelCloseButton")
+local helpCloseBtn = BBCreateFrame("Button", "BananaLootRaiderHelpCloseButton", helpFrame, "UIPanelCloseButton")
 helpCloseBtn:SetPoint("TOPRIGHT", helpFrame, "TOPRIGHT", -4, -4)
 helpCloseBtn:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
     this:GetParent():Hide()
 end)
 
-local helpScroll = CreateFrame("ScrollFrame", "BananaLootRaiderHelpScroll", helpFrame, "UIPanelScrollFrameTemplate")
+local helpScroll = BBCreateFrame("ScrollFrame", "BananaLootRaiderHelpScroll", helpFrame, "UIPanelScrollFrameTemplate")
 helpScroll:SetPoint("TOPLEFT", helpFrame, "TOPLEFT", 20, -50)
 helpScroll:SetPoint("BOTTOMRIGHT", helpFrame, "BOTTOMRIGHT", -34, 46)
 
-local helpEditBox = CreateFrame("EditBox", "BananaLootRaiderHelpEditBox", helpScroll)
+local helpEditBox = BBCreateFrame("EditBox", "BananaLootRaiderHelpEditBox", helpScroll)
 helpEditBox:SetMultiLine(true)
 helpEditBox:SetFontObject(ChatFontNormal)
 helpEditBox:SetWidth(360)

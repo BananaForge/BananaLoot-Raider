@@ -192,7 +192,7 @@ function BananaLootRaider:HandleCodeMessage(text, sender, channel)
     if t == "HQ" then
         if channel == "RAID" or channel == "PARTY" then
             R.after(math.random() * 1.2, function()
-                pcall(function() SendAddonMessage(PREFIX, "RV~" .. BananaLootRaider.VERSION, channel) end)
+                pcall(function() BLSendAddon(PREFIX, "RV~" .. BananaLootRaider.VERSION, channel) end)
             end)
         end
         return true
@@ -293,7 +293,7 @@ function R.Connect(code, auto)
     R.waitUntil = GetTime() + ACK_TIMEOUT
     BananaLootRaider.EnsureDB()
     BananaLootRaider_DB.raidCode = code
-    pcall(function() SendAddonMessage(PREFIX, "SQ~" .. code, channel) end)
+    pcall(function() BLSendAddon(PREFIX, "SQ~" .. code, channel) end)
     R.watch:Show()
     if R.frame:IsShown() then R.Refresh() end
 end
@@ -315,7 +315,7 @@ function R.Send()
     R.waiting = "ack"
     R.waitUntil = GetTime() + ACK_TIMEOUT
     pcall(function()
-        SendAddonMessage(PREFIX, "SR~" .. R.code .. "~" .. UnitName("player") .. "~" .. table.concat(ids, ","), channel)
+        BLSendAddon(PREFIX, "SR~" .. R.code .. "~" .. UnitName("player") .. "~" .. table.concat(ids, ","), channel)
     end)
     Say("SR_SENT", table.getn(ids), R.status.name or R.code)
     R.watch:Show()
@@ -333,7 +333,7 @@ function R.AutoSync(force)
     local now = GetTime()
     if not force and (now - R.lastAuto) < 20 then return end
     R.lastAuto = now
-    pcall(function() SendAddonMessage(PREFIX, "SW", channel) end)
+    pcall(function() BLSendAddon(PREFIX, "SW", channel) end)
 end
 
 R.autoDelay = nil
@@ -341,7 +341,7 @@ R.timers = {}
 function R.after(delay, fn)
     table.insert(R.timers, { at = GetTime() + delay, fn = fn })
 end
-R.ev = CreateFrame("Frame", "BananaLootRaiderCodeEvents")
+R.ev = BBCreateFrame("Frame", "BananaLootRaiderCodeEvents")
 R.ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 R.ev:RegisterEvent("RAID_ROSTER_UPDATE")
 R.ev:RegisterEvent("PARTY_MEMBERS_CHANGED")
@@ -369,7 +369,7 @@ R.ev:SetScript("OnUpdate", function()
 end)
 
 -- Zeitueberwachung fuer Antworten
-R.watch = CreateFrame("Frame", "BananaLootRaiderCodeWatch")
+R.watch = BBCreateFrame("Frame", "BananaLootRaiderCodeWatch")
 R.watch:Hide()
 R.watch:SetScript("OnUpdate", function()
     if not R.waiting then
@@ -403,13 +403,13 @@ local PANEL_BACKDROP = {
 }
 
 local function MakeButton(name, parent, w, h)
-    local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", name, parent, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(h)
     return b
 end
 
-local F = CreateFrame("Frame", "BananaLootRaiderCodeFrame", UIParent)
+local F = BBCreateFrame("Frame", "BananaLootRaiderCodeFrame", UIParent)
 R.frame = F
 F:SetWidth(720)
 F:SetHeight(520)
@@ -424,7 +424,7 @@ F:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
 F:SetFrameStrata("DIALOG")
 F:Hide()
 
-F.close = CreateFrame("Button", "BananaLootRaiderCodeClose", F, "UIPanelCloseButton")
+F.close = BBCreateFrame("Button", "BananaLootRaiderCodeClose", F, "UIPanelCloseButton")
 F.close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
 F.close:SetScript("OnClick", function() this:GetParent():Hide() end)
 
@@ -434,7 +434,7 @@ F.title:SetPoint("TOP", F, "TOP", 0, -16)
 -- Code-Zeile
 F.codeLabel = F:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 F.codeLabel:SetPoint("TOPLEFT", F, "TOPLEFT", 24, -50)
-F.codeBox = CreateFrame("EditBox", "BananaLootRaiderCodeBox", F, "InputBoxTemplate")
+F.codeBox = BBCreateFrame("EditBox", "BananaLootRaiderCodeBox", F, "InputBoxTemplate")
 F.codeBox:SetWidth(120)
 F.codeBox:SetHeight(22)
 F.codeBox:SetPoint("LEFT", F.codeLabel, "RIGHT", 12, 0)
@@ -459,14 +459,14 @@ F.hint:SetWidth(670)
 F.hint:SetJustifyH("CENTER")
 
 -- Linke Spalte: Bosse
-F.left = CreateFrame("Frame", "BananaLootRaiderCodeBosses", F)
+F.left = BBCreateFrame("Frame", "BananaLootRaiderCodeBosses", F)
 F.left:SetWidth(200)
 F.left:SetHeight(NUM_BOSS_ROWS * BOSS_ROW_H + 12)
 F.left:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -100)
 F.left:SetBackdrop(PANEL_BACKDROP)
 F.left:SetBackdropColor(0, 0, 0, BananaLootRaider_Theme.PANEL_ALPHA)
 for i = 1, NUM_BOSS_ROWS do
-    local r = CreateFrame("Button", "BananaLootRaiderCodeBoss" .. i, F.left)
+    local r = BBCreateFrame("Button", "BananaLootRaiderCodeBoss" .. i, F.left)
     r:SetWidth(186)
     r:SetHeight(BOSS_ROW_H)
     r:SetPoint("TOPLEFT", F.left, "TOPLEFT", 7, -6 - (i - 1) * BOSS_ROW_H)
@@ -491,7 +491,7 @@ end
 -- Suche, Qualitaetsfilter, Zaehler
 F.searchLabel = F:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 F.searchLabel:SetPoint("TOPLEFT", F, "TOPLEFT", 240, -106)
-F.searchBox = CreateFrame("EditBox", "BananaLootRaiderCodeSearch", F, "InputBoxTemplate")
+F.searchBox = BBCreateFrame("EditBox", "BananaLootRaiderCodeSearch", F, "InputBoxTemplate")
 F.searchBox:SetWidth(170)
 F.searchBox:SetHeight(20)
 F.searchBox:SetPoint("LEFT", F.searchLabel, "RIGHT", 12, 0)
@@ -530,13 +530,13 @@ for q = 1, 5 do
 end
 
 -- Liste
-F.list = CreateFrame("Frame", "BananaLootRaiderCodeList", F)
+F.list = BBCreateFrame("Frame", "BananaLootRaiderCodeList", F)
 F.list:SetWidth(440)
 F.list:SetHeight(NUM_ROWS * ROW_H)
 F.list:SetPoint("TOPLEFT", F, "TOPLEFT", 234, -160)
 F.list:EnableMouseWheel(true)
 
-F.slider = CreateFrame("Slider", "BananaLootRaiderCodeSlider", F, "UIPanelScrollBarTemplate")
+F.slider = BLCreateSlider("BananaLootRaiderCodeSlider", F)
 F.slider:SetPoint("TOPLEFT", F.list, "TOPRIGHT", 6, -16)
 F.slider:SetPoint("BOTTOMLEFT", F.list, "BOTTOMRIGHT", 6, 16)
 -- WICHTIG: den eigenen OnValueChanged-Handler VOR SetMinMaxValues/SetValue setzen. Die Vorlage
@@ -550,8 +550,8 @@ end)
 F.slider:SetMinMaxValues(0, 0)
 F.slider:SetValueStep(1)
 F.slider:SetValue(0)
-local upBtn = getglobal("BananaLootRaiderCodeSliderScrollUpButton")
-local downBtn = getglobal("BananaLootRaiderCodeSliderScrollDownButton")
+local upBtn = BBGetGlobal("BananaLootRaiderCodeSliderScrollUpButton")
+local downBtn = BBGetGlobal("BananaLootRaiderCodeSliderScrollDownButton")
 if upBtn then upBtn:SetScript("OnClick", function() F.slider:SetValue(F.slider:GetValue() - 1) end) end
 if downBtn then downBtn:SetScript("OnClick", function() F.slider:SetValue(F.slider:GetValue() + 1) end) end
 F.list:SetScript("OnMouseWheel", function() F.slider:SetValue(F.slider:GetValue() - arg1 * 3) end)
@@ -566,12 +566,12 @@ function R.ShowTooltip(owner, id)
 end
 
 for i = 1, NUM_ROWS do
-    local r = CreateFrame("Button", "BananaLootRaiderCodeRow" .. i, F.list)
+    local r = BBCreateFrame("Button", "BananaLootRaiderCodeRow" .. i, F.list)
     r:SetWidth(440)
     r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", F.list, "TOPLEFT", 0, -(i - 1) * ROW_H)
     r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-    r.check = CreateFrame("CheckButton", "BananaLootRaiderCodeRow" .. i .. "Check", r, "UICheckButtonTemplate")
+    r.check = BBCreateFrame("CheckButton", "BananaLootRaiderCodeRow" .. i .. "Check", r, "UICheckButtonTemplate")
     r.check:SetWidth(24)
     r.check:SetHeight(24)
     r.check:SetPoint("LEFT", r, "LEFT", 2, 0)

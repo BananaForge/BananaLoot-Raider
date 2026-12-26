@@ -4,7 +4,7 @@
 
 # 🍌 BananaLoot Raider
 
-**Lightweight companion addon to [BananaLoot](https://github.com/BaregBananenrepublik/BananaLoot) for raiders** (no master loot) – for World of Warcraft Classic 1.12 (OctoWoW, Turtle WoW, and similar Vanilla servers)
+**Lightweight companion addon to [BananaLoot](https://github.com/BaregBananenrepublik/BananaLoot) for raiders** (no master loot) – for World of Warcraft Classic 1.12 (OctoWoW, Turtle WoW, and similar Vanilla servers) and the Forever client
 
 Part of [BananaForge](https://github.com/BananaForge).
 
@@ -171,7 +171,7 @@ team.
    [latest release](https://github.com/BaregBananenrepublik/BananaLoot-Raider/releases/latest)
 2. Extract it into `World of Warcraft/Interface/AddOns/` – you should end
    up with `Interface/AddOns/BananaLootRaider/BananaLootRaider.toc`
-3. Restart the client or `/reload`
+3. Restart the client completely (`/reload` is not enough for new files)
 4. Keep it enabled under "AddOns" on the character selection screen
 
 ### Manual (directly from this repo)

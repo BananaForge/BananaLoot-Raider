@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23
+
+- **Ein Addon für beide Clients.** Derselbe Download läuft jetzt im 1.12er Client und im Forever-Client, das Addon erkennt selbst, wo es läuft. Im 1.12er Client ändert sich an der Bedienung nichts. Es sind neue Dateien dabei: WoW nach dem Update einmal ganz neu starten.
+
 ## v1.22
 
 - Sync Check: zaehlt zusaetzlich die Raidlead-Boss-Ansagen (BA/BB) des Loot-Masters mit.

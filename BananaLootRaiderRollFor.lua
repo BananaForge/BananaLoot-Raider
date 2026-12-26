@@ -90,7 +90,7 @@ end
 function BananaLootRaider:ApplyAvailability()
     local off = (self.raidMode == "none")
     for i = 1, table.getn(greyedBtns) do
-        local b = getglobal(greyedBtns[i])
+        local b = BBGetGlobal(greyedBtns[i])
         if b then
             HookTooltip(b)
             if off then b:Disable() else b:Enable() end
@@ -120,7 +120,7 @@ local function StartProbe()
     RF.probeUntil = GetTime() + PROBE_WAIT
     BananaLootRaider:SetRaidMode("unknown")
     local channel = (GetNumRaidMembers() > 0) and "RAID" or "PARTY"
-    pcall(function() SendAddonMessage("BananaLoot", "HQ", channel) end)
+    pcall(function() BLSendAddon("BananaLoot", "HQ", channel) end)
 end
 
 local function FinishProbe()
@@ -133,7 +133,7 @@ local function FinishProbe()
     DEFAULT_CHAT_FRAME:AddMessage(BananaLootRaider:L(RF.rollforSeen and "RF_NO_BL_ROLLFOR" or "RF_NO_BL"))
 end
 
-local ev = CreateFrame("Frame", "BananaLootRaiderRollForFrame")
+local ev = BBCreateFrame("Frame", "BananaLootRaiderRollForFrame")
 ev:RegisterEvent("RAID_ROSTER_UPDATE")
 ev:RegisterEvent("PARTY_MEMBERS_CHANGED")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -305,7 +305,7 @@ function RF.ParseChat(text)
     end
 end
 
-local chat = CreateFrame("Frame", "BananaLootRaiderRollForChat")
+local chat = BBCreateFrame("Frame", "BananaLootRaiderRollForChat")
 chat:RegisterEvent("CHAT_MSG_RAID")
 chat:RegisterEvent("CHAT_MSG_RAID_LEADER")
 chat:RegisterEvent("CHAT_MSG_PARTY")
@@ -344,7 +344,7 @@ end
 
 -- Hinweiszeile im Raider-Hauptfenster
 function BananaLootRaider:RefreshAvailabilityLabel()
-    local f = getglobal("BananaLootRaiderHistoryFrame")
+    local f = BBGetGlobal("BananaLootRaiderHistoryFrame")
     if not f then return end
     if not RF.label then
         RF.label = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

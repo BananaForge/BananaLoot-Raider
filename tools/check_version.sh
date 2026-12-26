@@ -13,6 +13,10 @@ if [ "$a" != "$b" ] || [ "$a" != "$c" ]; then
 else
   echo "ok    Version $a"
 fi
+for t in BananaLootRaider_Mainline BananaLootRaider_Camelot BananaLoot-Raider_Mainline BananaLoot-Raider_Camelot; do
+  v="$(grep '^## Version:' $t.toc | sed 's/## Version: *//' | tr -d '\r')"
+  [ "$v" = "$a" ] || { echo "FEHLER Version: $t.toc=$v, erwartet $a"; fail=1; }
+done
 if ! grep -q "^## v$a" CHANGELOG.md; then
   echo "FEHLER Version: CHANGELOG.md hat keine Ueberschrift '## v$a'"; fail=1
 else

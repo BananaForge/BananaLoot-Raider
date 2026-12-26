@@ -63,7 +63,7 @@ end
 -- ============================================================
 -- 1) ROLL-SYNC-POPUP
 -- ============================================================
-local rollSyncFrame = CreateFrame("Frame", "BananaLootRaiderRollSyncFrame", UIParent)
+local rollSyncFrame = BBCreateFrame("Frame", "BananaLootRaiderRollSyncFrame", UIParent)
 rollSyncFrame:SetWidth(260)
 rollSyncFrame:SetHeight(320)
 rollSyncFrame:SetPoint("CENTER", UIParent, "CENTER", -260, 0)
@@ -82,7 +82,7 @@ rollSyncFrame:SetScript("OnDragStop", function() rollSyncFrame:StopMovingOrSizin
 rollSyncFrame:SetFrameStrata("HIGH")
 rollSyncFrame:Hide()
 
-local rsCloseBtn = CreateFrame("Button", "BananaLootRaiderRollSyncCloseButton", rollSyncFrame, "UIPanelCloseButton")
+local rsCloseBtn = BBCreateFrame("Button", "BananaLootRaiderRollSyncCloseButton", rollSyncFrame, "UIPanelCloseButton")
 rsCloseBtn:SetPoint("TOPRIGHT", rollSyncFrame, "TOPRIGHT", -4, -4)
 rsCloseBtn:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -98,7 +98,7 @@ rsIcon:SetWidth(28)
 rsIcon:SetHeight(28)
 rsIcon:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -36)
 
-local rsIconFrame = CreateFrame("Frame", nil, rollSyncFrame)
+local rsIconFrame = BBCreateFrame("Frame", nil, rollSyncFrame)
 rsIconFrame:SetWidth(28)
 rsIconFrame:SetHeight(28)
 rsIconFrame:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -36)
@@ -125,11 +125,11 @@ rsStatusText:SetPoint("TOPLEFT", rsModeText, "BOTTOMLEFT", 0, -8)
 rsStatusText:SetWidth(220)
 rsStatusText:SetJustifyH("LEFT")
 
-local rsScroll = CreateFrame("ScrollFrame", "BananaLootRaiderRollSyncScroll", rollSyncFrame, "UIPanelScrollFrameTemplate")
+local rsScroll = BBCreateFrame("ScrollFrame", "BananaLootRaiderRollSyncScroll", rollSyncFrame, "UIPanelScrollFrameTemplate")
 rsScroll:SetPoint("TOPLEFT", rollSyncFrame, "TOPLEFT", 16, -112)
 rsScroll:SetPoint("BOTTOMRIGHT", rollSyncFrame, "BOTTOMRIGHT", -30, 60)
 
-local rsChild = CreateFrame("Frame", "BananaLootRaiderRollSyncScrollChild", rsScroll)
+local rsChild = BBCreateFrame("Frame", "BananaLootRaiderRollSyncScrollChild", rsScroll)
 rsChild:SetWidth(200)
 rsChild:SetHeight(1)
 rsScroll:SetScrollChild(rsChild)
@@ -139,7 +139,7 @@ local RS_MAX = 15
 local rsRows = {}
 
 local function CreateRSListRow(i)
-    local r = CreateFrame("Frame", "BananaLootRaiderRollSyncRow" .. i, rsChild)
+    local r = BBCreateFrame("Frame", "BananaLootRaiderRollSyncRow" .. i, rsChild)
     r:SetWidth(200)
     r:SetHeight(RS_ROW_H)
     r:SetPoint("TOPLEFT", rsChild, "TOPLEFT", 0, -(i - 1) * RS_ROW_H)
@@ -165,7 +165,7 @@ local rsOverflowText = rollSyncFrame:CreateFontString(nil, "OVERLAY", "GameFontD
 rsOverflowText:SetPoint("BOTTOM", rollSyncFrame, "BOTTOM", 0, 66)
 rsOverflowText:SetText("")
 
-local rsMsBtn = CreateFrame("Button", "BananaLootRaiderRollSyncMsBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsMsBtn = BBCreateFrame("Button", "BananaLootRaiderRollSyncMsBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsMsBtn:SetWidth(60)
 rsMsBtn:SetHeight(20)
 rsMsBtn:SetPoint("BOTTOMLEFT", rollSyncFrame, "BOTTOMLEFT", 16, 16)
@@ -175,7 +175,7 @@ rsMsBtn:SetScript("OnClick", function()
     RandomRoll(1, 100)
 end)
 
-local rsOsBtn = CreateFrame("Button", "BananaLootRaiderRollSyncOsBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsOsBtn = BBCreateFrame("Button", "BananaLootRaiderRollSyncOsBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsOsBtn:SetWidth(60)
 rsOsBtn:SetHeight(20)
 rsOsBtn:SetPoint("LEFT", rsMsBtn, "RIGHT", 6, 0)
@@ -185,7 +185,7 @@ rsOsBtn:SetScript("OnClick", function()
     RandomRoll(1, 99)
 end)
 
-local rsTmBtn = CreateFrame("Button", "BananaLootRaiderRollSyncTmBtn", rollSyncFrame, "UIPanelButtonTemplate")
+local rsTmBtn = BBCreateFrame("Button", "BananaLootRaiderRollSyncTmBtn", rollSyncFrame, "UIPanelButtonTemplate")
 rsTmBtn:SetWidth(60)
 rsTmBtn:SetHeight(20)
 rsTmBtn:SetPoint("LEFT", rsOsBtn, "RIGHT", 6, 0)
@@ -371,7 +371,7 @@ end
 -- ============================================================
 -- 2) GETEILTE LOOT-HISTORIE
 -- ============================================================
-local historyFrame = CreateFrame("Frame", "BananaLootRaiderHistoryFrame", UIParent)
+local historyFrame = BBCreateFrame("Frame", "BananaLootRaiderHistoryFrame", UIParent)
 historyFrame:SetWidth(440)
 historyFrame:SetHeight(420)
 historyFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -400,7 +400,7 @@ historyTitle:SetText(BananaLootRaider:L("WIN_HISTORY_TITLE") .. " |cff9d9d9dv" .
 historyTitle:SetPoint("TOP", historyFrame, "TOP", 0, -16)
 historyTitleIcon:SetPoint("RIGHT", historyTitle, "LEFT", -6, 0)
 
-local historyCloseBtn = CreateFrame("Button", "BananaLootRaiderHistoryCloseButton", historyFrame, "UIPanelCloseButton")
+local historyCloseBtn = BBCreateFrame("Button", "BananaLootRaiderHistoryCloseButton", historyFrame, "UIPanelCloseButton")
 historyCloseBtn:SetPoint("TOPRIGHT", historyFrame, "TOPRIGHT", -6, -6)
 historyCloseBtn:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -408,12 +408,12 @@ historyCloseBtn:SetScript("OnClick", function()
 end)
 
 -- Kleine Sprach-Buttons "DE" / "EN" neben dem Schliessen-Kreuz (aktive Sprache golden)
-local historyLangEn = CreateFrame("Button", "BananaLootRaiderHistoryLangEn", historyFrame, "UIPanelButtonTemplate")
+local historyLangEn = BBCreateFrame("Button", "BananaLootRaiderHistoryLangEn", historyFrame, "UIPanelButtonTemplate")
 historyLangEn:SetWidth(30)
 historyLangEn:SetHeight(18)
 historyLangEn:SetPoint("TOPRIGHT", historyFrame, "TOPRIGHT", -40, -9)
 historyLangEn:SetText("EN")
-local historyLangDe = CreateFrame("Button", "BananaLootRaiderHistoryLangDe", historyFrame, "UIPanelButtonTemplate")
+local historyLangDe = BBCreateFrame("Button", "BananaLootRaiderHistoryLangDe", historyFrame, "UIPanelButtonTemplate")
 historyLangDe:SetWidth(30)
 historyLangDe:SetHeight(18)
 historyLangDe:SetPoint("RIGHT", historyLangEn, "LEFT", -2, 0)
@@ -440,7 +440,7 @@ BananaLootRaider_UI:UpdateLangButtons()
 
 -- Obere Buttonzeile (jeder Button haengt am vorherigen, in dieser Reihenfolge erzeugt):
 -- Optionen | SR einreichen (Raid-Code) | Whisper-SR | ?
-local historyOptBtn = CreateFrame("Button", "BananaLootRaiderHistoryOptBtn", historyFrame, "UIPanelButtonTemplate")
+local historyOptBtn = BBCreateFrame("Button", "BananaLootRaiderHistoryOptBtn", historyFrame, "UIPanelButtonTemplate")
 historyOptBtn:SetWidth(80)
 historyOptBtn:SetHeight(22)
 historyOptBtn:SetPoint("TOPLEFT", historyFrame, "TOPLEFT", 20, -44)
@@ -451,7 +451,7 @@ historyOptBtn:SetScript("OnClick", function()
 end)
 
 -- SR einreichen: oeffnet das Raid-Code-Fenster (wie "/blr code")
-local historySubmitBtn = CreateFrame("Button", "BananaLootRaiderHistorySubmitBtn", historyFrame, "UIPanelButtonTemplate")
+local historySubmitBtn = BBCreateFrame("Button", "BananaLootRaiderHistorySubmitBtn", historyFrame, "UIPanelButtonTemplate")
 historySubmitBtn:SetWidth(112)
 historySubmitBtn:SetHeight(22)
 historySubmitBtn:SetPoint("LEFT", historyOptBtn, "RIGHT", 6, 0)
@@ -468,7 +468,7 @@ end)
 historySubmitBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 -- Whisper-SR: das bisherige Sende-Fenster (sr/unsr per Shift-Klick an den Loot-Master)
-local historySrBtn = CreateFrame("Button", "BananaLootRaiderHistorySrBtn", historyFrame, "UIPanelButtonTemplate")
+local historySrBtn = BBCreateFrame("Button", "BananaLootRaiderHistorySrBtn", historyFrame, "UIPanelButtonTemplate")
 historySrBtn:SetWidth(86)
 historySrBtn:SetHeight(22)
 historySrBtn:SetPoint("LEFT", historySubmitBtn, "RIGHT", 6, 0)
@@ -479,7 +479,7 @@ historySrBtn:SetScript("OnClick", function()
 end)
 
 -- SR+ Liste: Uebersicht aller Reservierungen samt SR+ (vom Loot-Master synchronisiert)
-local historyListBtn = CreateFrame("Button", "BananaLootRaiderHistoryListBtn", historyFrame, "UIPanelButtonTemplate")
+local historyListBtn = BBCreateFrame("Button", "BananaLootRaiderHistoryListBtn", historyFrame, "UIPanelButtonTemplate")
 historyListBtn:SetWidth(76)
 historyListBtn:SetHeight(22)
 historyListBtn:SetPoint("LEFT", historySrBtn, "RIGHT", 6, 0)
@@ -495,7 +495,7 @@ historyListBtn:SetScript("OnEnter", function()
 end)
 historyListBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-local historyHelpBtn = CreateFrame("Button", "BananaLootRaiderHistoryHelpBtn", historyFrame, "UIPanelButtonTemplate")
+local historyHelpBtn = BBCreateFrame("Button", "BananaLootRaiderHistoryHelpBtn", historyFrame, "UIPanelButtonTemplate")
 historyHelpBtn:SetWidth(26)
 historyHelpBtn:SetHeight(22)
 historyHelpBtn:SetPoint("LEFT", historyListBtn, "RIGHT", 6, 0)
@@ -518,7 +518,7 @@ historyHint:SetJustifyH("CENTER")
 historyHint:SetText(BananaLootRaider:L("WIN_HISTORY_HINT"))
 
 -- Kleiner Rahmen um die Liste
-local historyBox = CreateFrame("Frame", "BananaLootRaiderHistoryBox", historyFrame)
+local historyBox = BBCreateFrame("Frame", "BananaLootRaiderHistoryBox", historyFrame)
 historyBox:SetPoint("TOPLEFT", historyFrame, "TOPLEFT", 10, -118)
 historyBox:SetPoint("BOTTOMRIGHT", historyFrame, "BOTTOMRIGHT", -8, 16)
 historyBox:SetBackdrop({
@@ -530,11 +530,11 @@ historyBox:SetBackdrop({
 historyBox:SetBackdropColor(0, 0, 0, 0.6)
 historyBox:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
-local historyScroll = CreateFrame("ScrollFrame", "BananaLootRaiderHistoryScroll", historyFrame, "UIPanelScrollFrameTemplate")
+local historyScroll = BBCreateFrame("ScrollFrame", "BananaLootRaiderHistoryScroll", historyFrame, "UIPanelScrollFrameTemplate")
 historyScroll:SetPoint("TOPLEFT", historyFrame, "TOPLEFT", 16, -124)
 historyScroll:SetPoint("BOTTOMRIGHT", historyFrame, "BOTTOMRIGHT", -30, 22)
 
-local historyChild = CreateFrame("Frame", "BananaLootRaiderHistoryScrollChild", historyScroll)
+local historyChild = BBCreateFrame("Frame", "BananaLootRaiderHistoryScrollChild", historyScroll)
 historyChild:SetWidth(380)
 historyChild:SetHeight(1)
 historyScroll:SetScrollChild(historyChild)
@@ -555,7 +555,7 @@ historyScroll:SetScript("OnMouseWheel", function()
     if nv < 0 then nv = 0 end
     if nv > max then nv = max end
     historyScroll:SetVerticalScroll(nv)
-    local bar = getglobal("BananaLootRaiderHistoryScrollScrollBar")
+    local bar = BBGetGlobal("BananaLootRaiderHistoryScrollScrollBar")
     if bar then bar:SetValue(nv) end
 end)
 historyBox:EnableMouseWheel(true)
@@ -565,7 +565,7 @@ historyBox:SetScript("OnMouseWheel", function()
 end)
 
 local function CreateHistoryRow(i)
-    local r = CreateFrame("Button", "BananaLootRaiderHistoryRow" .. i, historyChild)
+    local r = BBCreateFrame("Button", "BananaLootRaiderHistoryRow" .. i, historyChild)
     r:SetWidth(HISTORY_W)
     r:SetHeight(HISTORY_ROW_H - 2)
     r:SetPoint("TOPLEFT", historyChild, "TOPLEFT", 0, -(i - 1) * HISTORY_ROW_H)
@@ -743,7 +743,7 @@ end
 -- ============================================================
 -- 3) SR-SENDE-FENSTER (sr/unsr per Shift-Klick, reiner Sende-Komfort)
 -- ============================================================
-local srSendFrame = CreateFrame("Frame", "BananaLootRaiderSRSendFrame", UIParent)
+local srSendFrame = BBCreateFrame("Frame", "BananaLootRaiderSRSendFrame", UIParent)
 srSendFrame:SetWidth(360)
 srSendFrame:SetHeight(200)
 srSendFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
@@ -762,7 +762,7 @@ srSendFrame:SetScript("OnDragStop", function() srSendFrame:StopMovingOrSizing() 
 srSendFrame:SetFrameStrata("DIALOG")
 srSendFrame:Hide()
 
-local srSendCloseBtn = CreateFrame("Button", "BananaLootRaiderSRSendCloseButton", srSendFrame, "UIPanelCloseButton")
+local srSendCloseBtn = BBCreateFrame("Button", "BananaLootRaiderSRSendCloseButton", srSendFrame, "UIPanelCloseButton")
 srSendCloseBtn:SetPoint("TOPRIGHT", srSendFrame, "TOPRIGHT", -4, -4)
 srSendCloseBtn:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -783,7 +783,7 @@ local srSendNameLabel = srSendFrame:CreateFontString(nil, "OVERLAY", "GameFontNo
 srSendNameLabel:SetPoint("TOPLEFT", srSendFrame, "TOPLEFT", 20, -80)
 srSendNameLabel:SetText(BananaLootRaider:L("UI_SR_NAME_LABEL"))
 
-local srSendNameBox = CreateFrame("EditBox", "BananaLootRaiderSRSendNameBox", srSendFrame, "InputBoxTemplate")
+local srSendNameBox = BBCreateFrame("EditBox", "BananaLootRaiderSRSendNameBox", srSendFrame, "InputBoxTemplate")
 srSendNameBox:SetWidth(180)
 srSendNameBox:SetHeight(20)
 srSendNameBox:SetPoint("TOPLEFT", srSendNameLabel, "BOTTOMLEFT", 6, -6)
@@ -794,7 +794,7 @@ local srSendItemLabel = srSendFrame:CreateFontString(nil, "OVERLAY", "GameFontNo
 srSendItemLabel:SetPoint("TOPLEFT", srSendNameBox, "BOTTOMLEFT", -6, -14)
 srSendItemLabel:SetText(BananaLootRaider:L("UI_SR_ITEM_LABEL"))
 
-local srSendItemBox = CreateFrame("EditBox", "BananaLootRaiderSRSendItemBox", srSendFrame, "InputBoxTemplate")
+local srSendItemBox = BBCreateFrame("EditBox", "BananaLootRaiderSRSendItemBox", srSendFrame, "InputBoxTemplate")
 srSendItemBox:SetWidth(300)
 srSendItemBox:SetHeight(20)
 srSendItemBox:SetPoint("TOPLEFT", srSendItemLabel, "BOTTOMLEFT", 6, -6)
@@ -810,7 +810,7 @@ srSendFrame:SetScript("OnShow", function()
     srSendItemBox:SetFocus()
 end)
 
-local srSendSendBtn = CreateFrame("Button", "BananaLootRaiderSRSendSendBtn", srSendFrame, "UIPanelButtonTemplate")
+local srSendSendBtn = BBCreateFrame("Button", "BananaLootRaiderSRSendSendBtn", srSendFrame, "UIPanelButtonTemplate")
 srSendSendBtn:SetWidth(100)
 srSendSendBtn:SetHeight(20)
 srSendSendBtn:SetPoint("BOTTOMLEFT", srSendFrame, "BOTTOMLEFT", 20, 16)
@@ -829,7 +829,7 @@ srSendSendBtn:SetScript("OnClick", function()
     end
 end)
 
-local srSendUnsendBtn = CreateFrame("Button", "BananaLootRaiderSRSendUnsendBtn", srSendFrame, "UIPanelButtonTemplate")
+local srSendUnsendBtn = BBCreateFrame("Button", "BananaLootRaiderSRSendUnsendBtn", srSendFrame, "UIPanelButtonTemplate")
 srSendUnsendBtn:SetWidth(100)
 srSendUnsendBtn:SetHeight(20)
 srSendUnsendBtn:SetPoint("LEFT", srSendSendBtn, "RIGHT", 10, 0)
@@ -896,7 +896,7 @@ end
 -- ============================================================
 -- 6) TICKER: Live-Update waehrend ein Roll laeuft + Icon-Retry
 -- ============================================================
-local ticker = CreateFrame("Frame")
+local ticker = BBCreateFrame("Frame")
 local lastUpdate = 0
 ticker:SetScript("OnUpdate", function()
     lastUpdate = lastUpdate + arg1
@@ -936,7 +936,7 @@ end)
 -- ============================================================
 -- 7) MINIMAP-BUTTON
 -- ============================================================
-local mmButton = CreateFrame("Button", "BananaLootRaiderMinimapButton", Minimap)
+local mmButton = BBCreateFrame("Button", "BananaLootRaiderMinimapButton", Minimap)
 mmButton:SetWidth(31)
 mmButton:SetHeight(31)
 mmButton:SetFrameStrata("MEDIUM")
@@ -972,6 +972,7 @@ end
 
 local function UpdateMinimapButtonPosition(angle)
     local radius = 80
+    if BB_FOREVER and Minimap and Minimap.GetWidth then radius = Minimap:GetWidth() / 2 + 10 end
     local rad = angle * (math.pi / 180)
     local x = math.cos(rad) * radius
     local y = math.sin(rad) * radius
@@ -1031,7 +1032,7 @@ UpdateMinimapButtonPosition(220)
 mmButton:SetFrameLevel(Minimap:GetFrameLevel() + 8)
 mmButton:Show()
 
-local mmInitFrame = CreateFrame("Frame")
+local mmInitFrame = BBCreateFrame("Frame")
 mmInitFrame:RegisterEvent("ADDON_LOADED")
 mmInitFrame:RegisterEvent("PLAYER_LOGIN")
 mmInitFrame:RegisterEvent("PLAYER_ENTERING_WORLD")

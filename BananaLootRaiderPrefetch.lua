@@ -52,7 +52,7 @@ local ZONE_ALIASES = {
     ["The Black Morass"] = "Caverns of Time: Black Morass",
 }
 
-local tip = CreateFrame("GameTooltip", "BananaLootRaiderPrefetchTooltip", nil, "GameTooltipTemplate")
+local tip = BBCreateFrame("GameTooltip", "BananaLootRaiderPrefetchTooltip", nil, "GameTooltipTemplate")
 tip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
 local queue, qHead, qTail = {}, 1, 0
@@ -98,7 +98,7 @@ local function CollectZoneItems(zone)
     return ids
 end
 
-local worker = CreateFrame("Frame")
+local worker = BBCreateFrame("Frame")
 worker:Hide()
 local elapsed = 0
 worker:SetScript("OnUpdate", function()
@@ -210,7 +210,7 @@ end
 
 -- Zonenwechsel -> nach kurzer Verzoegerung Instanz-Items vorladen
 local pending = nil
-local ev = CreateFrame("Frame")
+local ev = BBCreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 ev:SetScript("OnEvent", function()

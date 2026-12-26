@@ -11,7 +11,7 @@
 -- Vergabe und keine Loot-Fenster-Logik.
 
 BananaLootRaider = {}
-BananaLootRaider.VERSION = "1.22"
+BananaLootRaider.VERSION = "1.23"
 
 -- Ordnername des Addons im Spiel (der Download von GitHub heisst "BananaLoot-Raider", die Anleitung "BananaLootRaider"):
 -- aus dem Dateipfad des Aufrufstapels gelesen, damit Icons/Logo in beiden Faellen gefunden werden.
@@ -513,13 +513,13 @@ end
 function BananaLootRaider:PlayEventSound(soundName, specificEnabled)
     if not self:GetSoundEnabled() then return end
     if not specificEnabled then return end
-    pcall(function() PlaySound(soundName) end)
+    pcall(function() BLPlaySound(soundName) end)
 end
 
 function BananaLootRaider:PlayClickSound()
     if not self:GetSoundEnabled() then return end
     if not self:GetSoundButtonClicksEnabled() then return end
-    pcall(function() PlaySound("igMainMenuOptionCheckBoxOn") end)
+    pcall(function() BLPlaySound("igMainMenuOptionCheckBoxOn") end)
 end
 
 -- Skalierung des Roll-Sync-Popups in Prozent (Standard: 100, Bereich 50-150).
@@ -730,7 +730,7 @@ end
 -- Addon auch).
 -- ============================================================
 local function SendWhisper(target, msg)
-    SendChatMessage(msg, "WHISPER", nil, target)
+    BLSendChat(msg, "WHISPER", nil, target)
 end
 
 function BananaLootRaider:SendSR(lootmasterName, itemLink)
@@ -782,7 +782,7 @@ end
 -- ------------------------------------------------------------
 -- 4c) TRADE-TRACKING: identische Logik wie beim Lootmaster
 -- (BananaLoot.lua Abschnitt 4c), hier als Empfaenger/Mitwirkender.
--- SendAddonMessage an "RAID"/"PARTY" erreicht bereits in einem Schritt
+-- BLSendAddon an "RAID"/"PARTY" erreicht bereits in einem Schritt
 -- JEDEN im Kanal -- ein zusaetzliches Weiterleiten ist unnoetig und
 -- wuerde bei mehreren Trade-Tracking-Nutzern nur zu doppelten/
 -- mehrfachen Meldungen fuehren. Stattdessen merkt sich jeder Client mit
@@ -800,7 +800,7 @@ end
 local function SendTradeTrackingMessage(text)
     if GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then return end
     local channel = GetNumRaidMembers() > 0 and "RAID" or "PARTY"
-    pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, text, channel) end)
+    pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, text, channel) end)
 end
 
 local function BroadcastTrade(itemID, fromName, toName)
@@ -893,7 +893,7 @@ function BananaLootRaider:HandleRollSyncMessage(text, sender)
             local en = self:GetRollSyncEnabled() and 1 or 0
             DEFAULT_CHAT_FRAME:AddMessage("|cff33ccff[Sync Check]|r " .. tostring(fields[4] or "?") .. ": " .. got .. " / " .. tostring(fields[3] or "?")
                 .. (en == 0 and " (Roll-Sync AUS!)" or ""))
-            pcall(function() SendAddonMessage(ROLL_SYNC_PREFIX, "ZK~" .. tostring(fields[2]) .. "~" .. got .. "~" .. en .. "~" .. BananaLootRaider.VERSION, ch) end)
+            pcall(function() BLSendAddon(ROLL_SYNC_PREFIX, "ZK~" .. tostring(fields[2]) .. "~" .. got .. "~" .. en .. "~" .. BananaLootRaider.VERSION, ch) end)
             return
         end
     end
@@ -958,7 +958,7 @@ end
 -- ============================================================
 -- 5) EVENT HANDLING
 -- ============================================================
-local eventFrame = CreateFrame("Frame", "BananaLootRaiderEventFrame")
+local eventFrame = BBCreateFrame("Frame", "BananaLootRaiderEventFrame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("CHAT_MSG_ADDON")
 eventFrame:RegisterEvent("RAID_ROSTER_UPDATE")
@@ -976,13 +976,13 @@ eventFrame:SetScript("OnEvent", function()
         if arg1 == ROLL_SYNC_PREFIX then
             -- Raid-Code-Antworten (SR-Status/-Bestaetigung, siehe BananaLootRaiderCode.lua)
             BananaLootRaider.lastMsgChannel = arg3
-            if not (BananaLootRaider.HandleCodeMessage and BananaLootRaider:HandleCodeMessage(arg2, arg4, arg3)) then
-                BananaLootRaider:HandleRollSyncMessage(arg2, arg4)
+            if not (BananaLootRaider.HandleCodeMessage and BananaLootRaider:HandleCodeMessage(arg2, BLNorm(arg4), arg3)) then
+                BananaLootRaider:HandleRollSyncMessage(arg2, BLNorm(arg4))
             end
             BananaLootRaider.lastMsgChannel = nil
         elseif arg1 == "RollFor" and BananaLootRaider_RollFor then
             -- RollFor (anderes Loot-Addon): Rolls/SR mitlesen, auch ohne installiertes RollFor
-            BananaLootRaider_RollFor.HandleAddonMessage(arg2, arg4)
+            BananaLootRaider_RollFor.HandleAddonMessage(arg2, BLNorm(arg4))
         end
 
     elseif event == "RAID_ROSTER_UPDATE" or event == "PARTY_MEMBERS_CHANGED" then

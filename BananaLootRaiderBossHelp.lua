@@ -330,7 +330,7 @@ end
 -- ------------------------------------------------------------
 -- Fenster
 -- ------------------------------------------------------------
-local F = CreateFrame("Frame", "BananaLootRaiderBossFrame", UIParent)
+local F = BBCreateFrame("Frame", "BananaLootRaiderBossFrame", UIParent)
 BananaLootRaider.bossFrame = F
 F:SetWidth(380)
 F:SetHeight(200)
@@ -350,7 +350,7 @@ F:SetScript("OnDragStart", function() F:StartMoving() end)
 F:SetScript("OnDragStop", function() F:StopMovingOrSizing() end)
 F:Hide()
 
-F.close = CreateFrame("Button", "BananaLootRaiderBossFrameClose", F, "UIPanelCloseButton")
+F.close = BBCreateFrame("Button", "BananaLootRaiderBossFrameClose", F, "UIPanelCloseButton")
 F.close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
 F.close:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -370,7 +370,7 @@ F.body:SetWidth(336)
 F.body:SetJustifyH("LEFT")
 F.body:SetJustifyV("TOP")
 
-F.allBtn = CreateFrame("Button", "BananaLootRaiderBossAllBtn", F, "UIPanelButtonTemplate")
+F.allBtn = BBCreateFrame("Button", "BananaLootRaiderBossAllBtn", F, "UIPanelButtonTemplate")
 F.allBtn:SetWidth(110)
 F.allBtn:SetHeight(20)
 F.allBtn:SetPoint("TOPRIGHT", F, "TOPRIGHT", -22, -58)
@@ -380,7 +380,7 @@ F.allBtn:SetScript("OnClick", function()
     BananaLootRaider:RefreshBossFrame()
 end)
 
-F.hideCheck = CreateFrame("CheckButton", "BananaLootRaiderBossHideCheck", F, "UICheckButtonTemplate")
+F.hideCheck = BBCreateFrame("CheckButton", "BananaLootRaiderBossHideCheck", F, "UICheckButtonTemplate")
 F.hideCheck:SetPoint("BOTTOMLEFT", F, "BOTTOMLEFT", 16, 12)
 F.hideCheck:SetScript("OnClick", function()
     BananaLootRaider:PlayClickSound()
@@ -391,7 +391,7 @@ F.hideLabel:SetPoint("LEFT", F.hideCheck, "RIGHT", 2, 1)
 
 -- Boss-Bild (links neben dem Text): das Symbol eines besonderen Drops des Bosses. Es kommt aus dem Spiel selbst
 -- (Item-Symbole), es werden keine Bilddateien mitgeliefert.
-F.avatarHolder = CreateFrame("Frame", "BananaLootRaiderBossAvatarHolder", F)
+F.avatarHolder = BBCreateFrame("Frame", "BananaLootRaiderBossAvatarHolder", F)
 F.avatarHolder:SetWidth(112)
 F.avatarHolder:SetHeight(112)
 F.avatarHolder:SetPoint("TOPLEFT", F, "TOPLEFT", 22, -84)
@@ -469,7 +469,7 @@ end
 local function Estimate(text)
     local lines = 0
     local pos = 1
-    for line in string.gfind(text .. "\n", "(.-)\n") do
+    for line in BBgfind(text .. "\n", "(.-)\n") do
         lines = lines + math.max(1, math.ceil(string.len(string.gsub(line, "|c%x%x%x%x%x%x%x%x", "")) / 52))
     end
     return lines * 13
@@ -588,7 +588,7 @@ end
 -- ------------------------------------------------------------
 -- Fallback: Boss anvisieren; Kampfbeginn schliesst das Fenster
 -- ------------------------------------------------------------
-local ev = CreateFrame("Frame", "BananaLootRaiderBossEvents")
+local ev = BBCreateFrame("Frame", "BananaLootRaiderBossEvents")
 ev:RegisterEvent("PLAYER_TARGET_CHANGED")
 ev:RegisterEvent("PLAYER_REGEN_DISABLED")
 local pending = nil
@@ -651,11 +651,11 @@ end
 -- ------------------------------------------------------------
 -- Optionen (im Raider-Optionsfenster, unter der Skalierung)
 -- ------------------------------------------------------------
-local optFrame = getglobal("BananaLootRaiderOptionsFrame")
+local optFrame = BBGetGlobal("BananaLootRaiderOptionsFrame")
 if optFrame then
     optFrame:SetHeight(800)
     local O = {}
-    O.check = CreateFrame("CheckButton", "BananaLootRaiderBossHelpCheck", optFrame, "UICheckButtonTemplate")
+    O.check = BBCreateFrame("CheckButton", "BananaLootRaiderBossHelpCheck", optFrame, "UICheckButtonTemplate")
     O.check:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 18, -650)
     O.check:SetScript("OnClick", function()
         BananaLootRaider:PlayClickSound()
@@ -673,7 +673,7 @@ if optFrame then
     local defs = { { "auto", "BH_OPT_AUTO" }, { "tank", "BH_R_TANK" }, { "dd", "BH_R_DD" }, { "heal", "BH_R_HEAL" } }
     local prev
     for i = 1, 4 do
-        local b = CreateFrame("Button", "BananaLootRaiderBossRoleBtn" .. i, optFrame, "UIPanelButtonTemplate")
+        local b = BBCreateFrame("Button", "BananaLootRaiderBossRoleBtn" .. i, optFrame, "UIPanelButtonTemplate")
         b:SetWidth(80)
         b:SetHeight(20)
         if prev then b:SetPoint("LEFT", prev, "RIGHT", 6, 0) else b:SetPoint("TOPLEFT", optFrame, "TOPLEFT", 26, -754) end

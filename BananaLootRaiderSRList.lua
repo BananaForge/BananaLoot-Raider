@@ -33,12 +33,12 @@ local ACTIVE_AGE = 15 * 60                 -- "aktiv" gilt nur fuer Uebersichten
 
 -- Name des Loot-Masters der Gruppe (nil = keiner/unbekannt)
 local function LootMasterName()
-    if not GetLootMethod then return nil end
-    local method, partyID, raidID = GetLootMethod()
+    if not BLGetLootMethod then return nil end
+    local method, partyID, raidID = BLGetLootMethod()
     if method ~= "master" then return nil end
     if GetNumRaidMembers() > 0 then
         if raidID and raidID > 0 then
-            local n = GetRaidRosterInfo(raidID)
+            local n = BLRaidRoster(raidID)
             return n
         end
     elseif partyID then
@@ -188,15 +188,15 @@ function BananaLootRaider:RequestSROverview(scope)
     local sent = false
     local channel
     if GetNumRaidMembers() > 0 then channel = "RAID" elseif GetNumPartyMembers() > 0 then channel = "PARTY" end
-    if channel then pcall(function() SendAddonMessage("BananaLoot", text, channel) end) sent = true end
-    if GetGuildInfo and GetGuildInfo("player") then pcall(function() SendAddonMessage("BananaLoot", text, "GUILD") end) sent = true end
+    if channel then pcall(function() BLSendAddon("BananaLoot", text, channel) end) sent = true end
+    if GetGuildInfo and GetGuildInfo("player") then pcall(function() BLSendAddon("BananaLoot", text, "GUILD") end) sent = true end
     return sent
 end
 
 -- ------------------------------------------------------------
 -- Item-Links im RAID-Chat: Item-Fenster um die SR+-Liste ergaenzen
 -- ------------------------------------------------------------
-local chatFrame = CreateFrame("Frame", "BananaLootRaiderSRChatFrame")
+local chatFrame = BBCreateFrame("Frame", "BananaLootRaiderSRChatFrame")
 chatFrame:RegisterEvent("CHAT_MSG_RAID")
 chatFrame:RegisterEvent("CHAT_MSG_RAID_LEADER")
 chatFrame:RegisterEvent("CHAT_MSG_RAID_WARNING")
@@ -205,7 +205,7 @@ chatFrame:SetScript("OnEvent", function()
     if event == "CHAT_MSG_PARTY" and GetNumRaidMembers() > 0 then return end   -- im Raid zaehlt nur der Raidchat
     local msg = arg1
     if not msg then return end
-    for id in string.gfind(msg, "|Hitem:(%d+):") do
+    for id in BBgfind(msg, "|Hitem:(%d+):") do
         BananaLootRaider.raidChatItems[tonumber(id)] = GetTime()
     end
 end)
@@ -235,7 +235,7 @@ end
 -- ------------------------------------------------------------
 local T = { idx = 1, rows = {} }
 local ROW_H = 38
-local F = CreateFrame("Frame", "BananaLootRaiderSRListFrame", UIParent)
+local F = BBCreateFrame("Frame", "BananaLootRaiderSRListFrame", UIParent)
 BananaLootRaider.srListFrame = F
 F:SetWidth(540)
 F:SetHeight(540)
@@ -254,17 +254,17 @@ F:RegisterForDrag("LeftButton")
 F:SetScript("OnDragStart", function() F:StartMoving() end)
 F:SetScript("OnDragStop", function() F:StopMovingOrSizing() end)
 F:Hide()
-F.close = CreateFrame("Button", "BananaLootRaiderSRListClose", F, "UIPanelCloseButton")
+F.close = BBCreateFrame("Button", "BananaLootRaiderSRListClose", F, "UIPanelCloseButton")
 F.close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
 F.close:SetScript("OnClick", function() BananaLootRaider:PlayClickSound(); F:Hide() end)
 F.title = F:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 F.title:SetPoint("TOP", F, "TOP", 0, -16)
 
-F.prev = CreateFrame("Button", "BananaLootRaiderSRListPrev", F, "UIPanelButtonTemplate")
+F.prev = BBCreateFrame("Button", "BananaLootRaiderSRListPrev", F, "UIPanelButtonTemplate")
 F.prev:SetWidth(28); F.prev:SetHeight(22)
 F.prev:SetPoint("TOPLEFT", F, "TOPLEFT", 22, -46)
 F.prev:SetText("<")
-F.next = CreateFrame("Button", "BananaLootRaiderSRListNext", F, "UIPanelButtonTemplate")
+F.next = BBCreateFrame("Button", "BananaLootRaiderSRListNext", F, "UIPanelButtonTemplate")
 F.next:SetWidth(28); F.next:SetHeight(22)
 F.next:SetPoint("TOPRIGHT", F, "TOPRIGHT", -24, -46)
 F.next:SetText(">")
@@ -278,10 +278,10 @@ F.empty = F:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 F.empty:SetPoint("TOP", F, "TOP", 0, -150)
 F.empty:SetWidth(420)
 
-F.scroll = CreateFrame("ScrollFrame", "BananaLootRaiderSRListScroll", F, "UIPanelScrollFrameTemplate")
+F.scroll = BBCreateFrame("ScrollFrame", "BananaLootRaiderSRListScroll", F, "UIPanelScrollFrameTemplate")
 F.scroll:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -96)
 F.scroll:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", -34, 56)
-F.child = CreateFrame("Frame", "BananaLootRaiderSRListChild", F.scroll)
+F.child = BBCreateFrame("Frame", "BananaLootRaiderSRListChild", F.scroll)
 F.child:SetWidth(480)
 F.child:SetHeight(1)
 F.scroll:SetScrollChild(F.child)
@@ -293,11 +293,11 @@ F.scroll:SetScript("OnMouseWheel", function()
     if nv < 0 then nv = 0 end
     if nv > max then nv = max end
     F.scroll:SetVerticalScroll(nv)
-    local bar = getglobal("BananaLootRaiderSRListScrollScrollBar")
+    local bar = BBGetGlobal("BananaLootRaiderSRListScrollScrollBar")
     if bar then bar:SetValue(nv) end
 end)
 
-F.reqBtn = CreateFrame("Button", "BananaLootRaiderSRListRequest", F, "UIPanelButtonTemplate")
+F.reqBtn = BBCreateFrame("Button", "BananaLootRaiderSRListRequest", F, "UIPanelButtonTemplate")
 F.reqBtn:SetWidth(150); F.reqBtn:SetHeight(24)
 F.reqBtn:SetPoint("BOTTOMLEFT", F, "BOTTOMLEFT", 22, 20)
 F.reqBtn:SetScript("OnClick", function()
@@ -313,7 +313,7 @@ F.hint:SetJustifyH("LEFT")
 
 local function GetRow(i)
     if not T.rows[i] then
-        local r = CreateFrame("Button", "BananaLootRaiderSRListRow" .. i, F.child)
+        local r = BBCreateFrame("Button", "BananaLootRaiderSRListRow" .. i, F.child)
         r:SetWidth(480)
         r:SetHeight(ROW_H - 2)
         r:SetPoint("TOPLEFT", F.child, "TOPLEFT", 0, -(i - 1) * ROW_H)
@@ -425,7 +425,7 @@ BananaLootRaider.srListState = T
 -- ------------------------------------------------------------
 -- Beim Betreten eines Raids/einer Gruppe automatisch die Uebersicht anfragen
 -- ------------------------------------------------------------
-local joinFrame = CreateFrame("Frame", "BananaLootRaiderSRJoinFrame")
+local joinFrame = BBCreateFrame("Frame", "BananaLootRaiderSRJoinFrame")
 joinFrame:RegisterEvent("RAID_ROSTER_UPDATE")
 joinFrame:RegisterEvent("PARTY_MEMBERS_CHANGED")
 joinFrame:RegisterEvent("PLAYER_ENTERING_WORLD")

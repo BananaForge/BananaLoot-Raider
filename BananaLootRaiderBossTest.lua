@@ -7,7 +7,7 @@ local T = { open = {}, rows = {} }
 local ROW_H = 20
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 
-local F = CreateFrame("Frame", "BananaLootRaiderBossTestFrame", UIParent)
+local F = BBCreateFrame("Frame", "BananaLootRaiderBossTestFrame", UIParent)
 T.frame = F
 F:SetWidth(380)
 F:SetHeight(560)
@@ -27,7 +27,7 @@ F:SetScript("OnDragStart", function() F:StartMoving() end)
 F:SetScript("OnDragStop", function() F:StopMovingOrSizing() end)
 F:Hide()
 
-F.close = CreateFrame("Button", "BananaLootRaiderBossTestClose", F, "UIPanelCloseButton")
+F.close = BBCreateFrame("Button", "BananaLootRaiderBossTestClose", F, "UIPanelCloseButton")
 F.close:SetPoint("TOPRIGHT", F, "TOPRIGHT", -4, -4)
 F.close:SetScript("OnClick", function() BananaLootRaider:PlayClickSound(); F:Hide() end)
 F.title = F:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -45,7 +45,7 @@ F.classLabel:SetPoint("TOPLEFT", F, "TOPLEFT", 22, -112)
 local function Refresh() BananaLootRaider_BossTestRefresh() end
 
 local function MakeBtn(name, w, text)
-    local b = CreateFrame("Button", name, F, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", name, F, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(20)
     return b
@@ -81,10 +81,10 @@ for i = 1, 9 do
 end
 
 -- Liste (scrollbar), Zeilen lazy
-F.scroll = CreateFrame("ScrollFrame", "BananaLootRaiderBossTestScroll", F, "UIPanelScrollFrameTemplate")
+F.scroll = BBCreateFrame("ScrollFrame", "BananaLootRaiderBossTestScroll", F, "UIPanelScrollFrameTemplate")
 F.scroll:SetPoint("TOPLEFT", F, "TOPLEFT", 20, -162)
 F.scroll:SetPoint("BOTTOMRIGHT", F, "BOTTOMRIGHT", -34, 20)
-F.child = CreateFrame("Frame", "BananaLootRaiderBossTestChild", F.scroll)
+F.child = BBCreateFrame("Frame", "BananaLootRaiderBossTestChild", F.scroll)
 F.child:SetWidth(300)
 F.child:SetHeight(1)
 F.scroll:SetScrollChild(F.child)
@@ -96,13 +96,13 @@ F.scroll:SetScript("OnMouseWheel", function()
     if nv < 0 then nv = 0 end
     if nv > max then nv = max end
     F.scroll:SetVerticalScroll(nv)
-    local bar = getglobal("BananaLootRaiderBossTestScrollScrollBar")
+    local bar = BBGetGlobal("BananaLootRaiderBossTestScrollScrollBar")
     if bar then bar:SetValue(nv) end
 end)
 
 local function GetRow(i)
     if not T.rows[i] then
-        local r = CreateFrame("Button", "BananaLootRaiderBossTestRow" .. i, F.child)
+        local r = BBCreateFrame("Button", "BananaLootRaiderBossTestRow" .. i, F.child)
         r:SetWidth(300)
         r:SetHeight(ROW_H - 1)
         r:SetPoint("TOPLEFT", F.child, "TOPLEFT", 0, -(i - 1) * ROW_H)
